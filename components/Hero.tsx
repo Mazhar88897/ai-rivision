@@ -13,7 +13,7 @@ export default function Hero() {
       {/* Left side */}
       <div className="flex flex-1 flex-col justify-center bg-[#ffc928] px-6 py-12 sm:px-10 lg:px-24 border-b-3 md:border-b-0 md:border-r-3 border-black text-center md:text-left">
         {/* star icons */}
-        <div className="mb-6 flex gap-2 text-black justify-center md:justify-start">
+        <div className="mb-6 hidden md:flex gap-2 text-black justify-center md:justify-start">
           {stars.map((star, idx) => (
             <div key={idx} className={star.offset}>
               <svg
@@ -53,21 +53,21 @@ export default function Hero() {
           <div className="relative inline-block">
             <button className="relative inline-flex items-center justify-center border-2 border-black bg-[#29e3dd] px-8 py-3 text-sm font-semibold text-black shadow-[4px_4px_0_#000]">
               Enroll Now
-              <span className="ml-3 flex h-7 w-7 items-center justify-center rounded-full border border-black text-xs">
+              {/* <span className="ml-3 flex h-7 w-7 items-center justify-center rounded-full border border-black text-xs">
                 <span className="translate-x-[1px] text-base">&gt;</span>
-              </span>
+              </span> */}
             </button>
           </div>
 
           {/* Learn button */}
-          <div className="relative inline-block">
+          {/* <div className="relative inline-block">
             <button className="relative inline-flex items-center justify-center border-2 border-black bg-[#ffc928] px-8 py-3 text-sm font-semibold text-black shadow-[4px_4px_0_#000]">
               Enroll Now
               <span className="ml-3 flex h-7 w-7 items-center justify-center rounded-full border border-black text-xs">
                 <span className="translate-x-[1px] text-base">&gt;</span>
               </span>
             </button>
-          </div>
+          </div> */}
         </div>
       </div>
 

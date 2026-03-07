@@ -46,10 +46,10 @@ export default function PopularCourses() {
     <section className="bg-[#ffc928] py-16">
       <div className="mx-auto max-w-6xl px-4">
         {/* Header */}
-        <div className="mb-10 flex items-center justify-between gap-4">
-          <div>
+        <div className="mb-10 flex flex-col md:flex-row items-center  justify-between gap-4">
+          <div className="text-center md:text-left">
             <div className="mb-2 flex items-center gap-2 text-black">
-              <span className="text-4xl leading-none">&ldquo;</span>
+              {/* <span className="text-4xl leading-none">&ldquo;</span> */}
               <h2 className="text-3xl font-extrabold">Our Popular Courses</h2>
             </div>
             <p className="max-w-xl text-sm text-black/80">
@@ -58,17 +58,17 @@ export default function PopularCourses() {
             </p>
           </div>
 
-          <button className="border-2 border-black bg-[#ff6b6b] px-6 py-3 text-sm font-semibold text-black shadow-[4px_4px_0_#000]">
+          <button className="border-2 border-black bg-[#ff6b6b] px-6 py-3  text-xs font-semibold text-black shadow-[4px_4px_0_#000]">
             Browse More
           </button>
         </div>
 
         {/* Grid of cards */}
-        <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-4">
+        <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-4 border-2 border-black bg-white shadow-[4px_6px_0_#000] hover:shadow-[8px_8px_0_#000] transition-shadow duration-300 hover:bg-red-400 p-4">
           {courses.map((course, index) => (
             <article
               key={course.title}
-              className={`flex h-full flex-col border-2 border-black bg-white shadow-[4px_6px_0_#000] hover:shadow-[8px_8px_0_#000] transition-shadow duration-300 hover:bg-red-400`}
+              className={`flex h-full flex-col `}
             >
               {/* Content only, no thumbnail image */}
               <div className="flex flex-1 flex-col gap-2 p-4 text-sm">

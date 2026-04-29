@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import Link from "next/link";
 import { useRouter } from "next/navigation";
 
 function Field({
@@ -32,7 +33,56 @@ function Field({
 
 export default function LoginPage() {
   const [showPassword, setShowPassword] = useState(false);
+  const [isLoading, setIsLoading] = useState(false);
+  const [errorMessage, setErrorMessage] = useState("");
   const router = useRouter();
+
+  async function handleLogin(event: React.FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    setErrorMessage("");
+    setIsLoading(true);
+
+    const formData = new FormData(event.currentTarget);
+    const email = String(formData.get("email") || "").trim();
+    const password = String(formData.get("password") || "").trim();
+
+    if (!email || !password) {
+      setErrorMessage("Email and password are required.");
+      setIsLoading(false);
+      return;
+    }
+
+    try {
+      const response = await fetch(
+        `${process.env.NEXT_PUBLIC_API_URL}/api/auth/signin`,
+        {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+          },
+          body: JSON.stringify({ email, password }),
+        }
+      );
+
+      const result = await response.json();
+
+      if (!response.ok || !result?.success) {
+        throw new Error(result?.message || "Login failed.");
+      }
+
+      localStorage.setItem("accessToken", result.data.accessToken);
+      localStorage.setItem("refreshToken", result.data.refreshToken);
+      localStorage.setItem("user", JSON.stringify(result.data.user));
+      router.push("/dashboard");
+    } catch (error) {
+      setErrorMessage(
+        error instanceof Error ? error.message : "Unable to login."
+      );
+    } finally {
+      setIsLoading(false);
+    }
+  }
+
   return (
     <main className="min-h-screen bg-[#33e1cd] border-t-4 border-black flex items-center justify-center px-4 py-12">
       <section className="w-full max-w-md border-2 border-black bg-[#ffc928] p-6 shadow-[10px_10px_0_#000]">
@@ -43,7 +93,7 @@ export default function LoginPage() {
           Welcome back. Enter your details to access your Coursefy account.
         </p>
 
-        <form className="mt-6 space-y-4">
+        <form className="mt-6 space-y-4" onSubmit={handleLogin}>
           <Field
             label="Email"
             name="email"
@@ -74,13 +124,22 @@ export default function LoginPage() {
           </div>
 
           <button
-            type="button"
-            onClick={() => router.push("/dashboard")}
+            type="submit"
+            disabled={isLoading}
             className="mt-2 inline-flex w-full items-center justify-center border-2 border-black bg-[#29e3dd] px-6 py-2 text-sm font-semibold text-black shadow-[4px_4px_0_#000]"
           >
-            Continue
+            {isLoading ? "Please wait..." : "Continue"}
           </button>
+          {errorMessage ? (
+            <p className="text-sm font-medium text-red-700">{errorMessage}</p>
+          ) : null}
         </form>
+        <p className="mt-4 text-sm text-black/80">
+          Don&apos;t have an account?{" "}
+          <Link href="/auth/register" className="font-semibold underline">
+            Register
+          </Link>
+        </p>
       </section>
     </main>
   );

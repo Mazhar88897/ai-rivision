@@ -1,5 +1,7 @@
 import Hero from "@/components/Hero";
 import PopularCourses from "@/components/PopularCourses";
+import FeaturesOffer from "@/components/FeaturesOffer";
+import HowItWorks from "@/components/HowItWorks";
 import Testimonial from "@/components/Testimonial";
 import TopBar from "@/components/TopBar";
 import Contact from "@/components/Contact";
@@ -9,14 +11,16 @@ import Footer from "@/components/Footer";
 
 export default function Home() {
   return (
-    <main className="min-h-screen bg-[#ffc928]">
+    <main className="min-h-screen bg-[#F2F0E4]">
       <TopBar />
       <Hero />
       <PopularCourses />
-      <TestCase />
-      <Testimonial />
-      <Contact />
-      <Faq />
+      <FeaturesOffer />
+      <HowItWorks />
+      {/* <TestCase /> */}
+      {/* <Testimonial /> */}
+      {/* <Contact /> */}
+      {/* <Faq /> */}
       <Footer />
     </main>
   );

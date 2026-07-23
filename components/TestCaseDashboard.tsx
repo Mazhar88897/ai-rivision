@@ -104,7 +104,7 @@ export default function TestCaseDashboard() {
       try {
         const accessToken =
           typeof window !== "undefined"
-            ? localStorage.getItem("accessToken")
+            ? sessionStorage.getItem("accessToken")
             : null;
 
         const response = await fetch(

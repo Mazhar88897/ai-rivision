@@ -1,151 +1,167 @@
+import Link from "next/link";
+
+const PILLARS = [
+  {
+    title: "Clarity first",
+    description:
+      "Questions, mark schemes, and feedback written so you know exactly what earns the marks.",
+  },
+  {
+    title: "Practice that sticks",
+    description:
+      "Free-text answers marked for meaning — not keywords — with model answers when you need them.",
+  },
+  {
+    title: "Progress you can see",
+    description:
+      "Results history, scores, and shortcomings so every session shows where to improve next.",
+  },
+];
+
+const STEPS = [
+  {
+    number: "01",
+    title: "Pick your subject",
+    description:
+      "Choose GCSE or A Level subjects — Foundation, Higher, AS, or A Level tiers load to match.",
+  },
+  {
+    number: "02",
+    title: "Practise free-text",
+    description:
+      "Write real answers. Get AI marking against mark schemes, plus an assistant if you get stuck.",
+  },
+  {
+    number: "03",
+    title: "Review & improve",
+    description:
+      "Track scores by course, revisit unanswered questions, and close gaps before exam day.",
+  },
+];
+
 export default function AboutPage() {
   return (
-    <main className="min-h-screen bg-[#33e1cd] border-t-4 border-black">
-      <section className="mx-auto max-w-6xl px-4 py-16">
-        {/* Heading row */}
-        <div className="mb-10 flex flex-col gap-4 md:flex-row md:items-end md:justify-between">
-          <div>
-            <p className="text-xs font-semibold uppercase tracking-[0.25em] text-black">
-              About us
-            </p>
-            <h1 className="mt-3 text-3xl font-extrabold text-black sm:text-4xl">
-              Learning made playful, smart &amp; simple.
-            </h1>
-          </div>
-
-          <div className="flex items-center gap-2 text-sm text-black">
-            
-            <span className="font-semibold tracking-wide">35k+ happy learners</span>
-          </div>
+    <section className="bg-[#F2F0E4] py-14 sm:py-20">
+      <div className="mx-auto max-w-6xl px-4">
+        <div className="mb-10 max-w-3xl">
+          <p className="text-[10px] font-bold uppercase tracking-[0.2em] text-[#DC2626] sm:text-xs">
+            About us
+          </p>
+          <h1 className="mt-2 text-2xl font-extrabold uppercase leading-tight tracking-tight text-black sm:text-3xl lg:text-4xl">
+            Exam practice that marks like a teacher
+          </h1>
+          <p className="mt-3 text-sm leading-relaxed text-black/70">
+            Grademark helps students practise free-text exam questions with
+            instant AI marking, model answers, and a clear results history.
+          </p>
         </div>
 
-        {/* Main content cards */}
-        <div className="grid gap-8 lg:grid-cols-[minmax(0,1.1fr)_minmax(0,1fr)]">
-          {/* Left: story card */}
-          <div className="relative">
-            {/* <div className="absolute left-2 top-1 h-[88%] w-full bg-black" /> */}
-            <div className="relative border-2 border-black bg-[#ffc928] p-6 border-2 border-black  px-3 py-4 shadow-[6px_6px_0_#000]">
-              <h2 className="text-lg font-semibold text-black">
-                Why we built Coursefy
-              </h2>
-              <p className="mt-3 text-sm leading-relaxed text-black/90">
-                Coursefy started with a simple idea: learning should feel as fun as
-                it is useful. We combine crisp video lessons, interactive
-                challenges, and real‑world projects to help you go from &quot;I
-                have no idea&quot; to &quot;I&apos;ve got this&quot; without
-                burning out.
-              </p>
-              <p className="mt-3 text-sm leading-relaxed text-black/90">
-                Our team of instructors, designers, and engineers work together to
-                turn complex topics into clear, visual stories. Every course is
-                broken into small wins so you stay motivated from the first
-                lesson to the final project.
-              </p>
-            </div>
+        <div className="grid gap-8 lg:grid-cols-[minmax(0,1.15fr)_minmax(0,1fr)]">
+          <div className="border-2 border-black bg-white p-5 shadow-[6px_6px_0_#000] sm:p-6">
+            <h2 className="text-sm font-extrabold uppercase tracking-wide text-black">
+              Why we built Grademark
+            </h2>
+            <p className="mt-3 text-sm leading-relaxed text-black/80">
+              Past papers are useful — but waiting days for feedback is not.
+              Grademark gives you unlimited practice with marking that reads for
+              meaning against real mark schemes, so you learn what full marks
+              look like while the topic is still fresh.
+            </p>
+            <p className="mt-3 text-sm leading-relaxed text-black/80">
+              Pick a subject or go all-access, choose your tier, and work through
+              topics and subtopics at your pace. An AI assistant is there when
+              you need a hint — without spoiling the full answer.
+            </p>
           </div>
 
-          {/* Right: stats + pillars */}
-          <div className="space-y-6">
-            <div className="grid grid-cols-3 gap-3 text-center text-sm font-semibold text-black">
-              <div className="border-2 border-black bg-white px-3 py-4 shadow-[4px_4px_0_#000]">
-                <p className="text-2xl font-extrabold">35k+</p>
-                <p className="mt-1 text-xs text-black/70">Students</p>
-              </div>
-              <div className="border-2 border-black bg-white px-3 py-4 shadow-[4px_4px_0_#000]">
-                <p className="text-2xl font-extrabold">120+</p>
-                <p className="mt-1 text-xs text-black/70">Courses</p>
-              </div>
-              <div className="border-2 border-black bg-white px-3 py-4 shadow-[4px_4px_0_#000]">
-                <p className="text-2xl font-extrabold">4.8</p>
-                <p className="mt-1 text-xs text-black/70">Avg rating</p>
-              </div>
+          <div className="space-y-4">
+            <div className="grid grid-cols-3 gap-3">
+              {[
+                { value: "AI", label: "Marking" },
+                { value: "GCSE", label: "& A Level" },
+                { value: "Live", label: "Feedback" },
+              ].map((stat) => (
+                <div
+                  key={stat.label}
+                  className="border-2 border-black bg-white px-2 py-4 text-center shadow-[4px_4px_0_#000]"
+                >
+                  <p className="text-lg font-extrabold text-black sm:text-xl">
+                    {stat.value}
+                  </p>
+                  <p className="mt-1 text-[10px] font-bold uppercase tracking-wide text-black/60">
+                    {stat.label}
+                  </p>
+                </div>
+              ))}
             </div>
 
-            <div className="border-2 border-black bg-white p-5 shadow-[6px_6px_0_#000]">
-              <p className="text-xs font-semibold uppercase tracking-[0.2em] text-black/70">
+            <div className="border-2 border-black bg-[#FACC15] p-5 shadow-[6px_6px_0_#000]">
+              <p className="text-[10px] font-bold uppercase tracking-wide text-black/70">
                 Our pillars
               </p>
-              <ul className="mt-3 space-y-2 text-sm text-black/90">
-                <li>
-                  <span className="font-semibold">Clarity first.</span> No jargon,
-                  just clean explanations and visuals.
-                </li>
-                <li>
-                  <span className="font-semibold">Practice over theory.</span> Short
-                  lessons followed by hands‑on tasks.
-                </li>
-                <li>
-                  <span className="font-semibold">Supportive community.</span> Learn
-                  alongside peers who are on the same journey.
-                </li>
+              <ul className="mt-3 space-y-3">
+                {PILLARS.map((pillar) => (
+                  <li key={pillar.title}>
+                    <p className="text-sm font-extrabold text-black">
+                      {pillar.title}
+                    </p>
+                    <p className="mt-0.5 text-xs leading-relaxed text-black/75 sm:text-sm">
+                      {pillar.description}
+                    </p>
+                  </li>
+                ))}
               </ul>
             </div>
           </div>
         </div>
 
-        {/* How it works */}
-        <section className="mt-16 border-2 border-black bg-[#ffc928] px-6 py-8 shadow-[6px_6px_0_#000]">
-          <p className="text-xs font-semibold uppercase tracking-[0.2em] text-black/70">
-            How coursefy helps you learn
+        <section className="mt-14">
+          <p className="text-[10px] font-bold uppercase tracking-[0.2em] text-[#DC2626] sm:text-xs">
+            How it helps
           </p>
-          <div className="mt-4 grid gap-6 md:grid-cols-3">
-            <div>
-              <h3 className="text-sm font-semibold text-black">1. Discover</h3>
-              <p className="mt-2 text-xs sm:text-sm text-black/80">
-                Browse curated paths for design, development, and more—no need to
-                guess where to start.
-              </p>
-            </div>
-            <div>
-              <h3 className="text-sm font-semibold text-black">2. Practice</h3>
-              <p className="mt-2 text-xs sm:text-sm text-black/80">
-                Learn with bite‑sized lessons, guided projects, and quick checks so
-                concepts stick.
-              </p>
-            </div>
-            <div>
-              <h3 className="text-sm font-semibold text-black">3. Apply</h3>
-              <p className="mt-2 text-xs sm:text-sm text-black/80">
-                Turn your skills into real work—portfolio pieces, job interviews,
-                and everyday problem‑solving.
-              </p>
-            </div>
+          <h2 className="mt-2 text-xl font-extrabold uppercase tracking-tight text-black sm:text-2xl">
+            From signup to stronger answers
+          </h2>
+          <div className="mt-6 grid gap-4 md:grid-cols-3">
+            {STEPS.map((step) => (
+              <div
+                key={step.number}
+                className="border-2 border-black bg-white p-5 shadow-[4px_4px_0_#000]"
+              >
+                <span className="inline-flex h-9 w-9 items-center justify-center border-2 border-black bg-[#FACC15] text-xs font-extrabold shadow-[2px_2px_0_#000]">
+                  {step.number}
+                </span>
+                <h3 className="mt-3 text-sm font-extrabold text-black">
+                  {step.title}
+                </h3>
+                <p className="mt-1.5 text-xs leading-relaxed text-black/75 sm:text-sm">
+                  {step.description}
+                </p>
+              </div>
+            ))}
           </div>
         </section>
 
-        {/* Deep dive text block */}
-        <section className="mt-16 border-2 border-black bg-white px-6 py-8 shadow-[6px_6px_0_#000]">
-          <h2 className="text-lg font-semibold text-black">
-            Our promise to every learner
+        <section className="mt-14 border-2 border-black bg-white p-5 shadow-[6px_6px_0_#000] sm:p-6">
+          <h2 className="text-sm font-extrabold uppercase tracking-wide text-black">
+            Our promise
           </h2>
           <p className="mt-3 text-sm leading-relaxed text-black/80">
-            Lorem ipsum dolor sit amet, consectetur adipiscing elit. Nulla
-            facilisi. Aliquam erat volutpat. Suspendisse potenti. Cras sed
-            pellentesque arcu. Sed at viverra magna. Aliquam a suscipit lorem.
-            Integer vel pharetra purus. Vestibulum lacinia, tortor at
-            ullamcorper fermentum, neque sapien tempus neque, nec dignissim
-            mauris justo vitae odio. Duis a egestas arcu, sed ultricies nisi.
+            Every practice session should leave you clearer than when you
+            started — what you got right, what cost marks, and what a full-mark
+            answer looks like. No fluff, no keyword games: honest feedback you
+            can act on before the real exam.
           </p>
-          <p className="mt-3 text-sm leading-relaxed text-black/80">
-            Curabitur vel massa et sapien dictum dignissim. Etiam non nisl nec
-            nisl malesuada fermentum. Vestibulum sit amet interdum erat, sed
-            aliquet erat. Vivamus consectetur, velit quis malesuada convallis,
-            purus arcu dignissim tortor, a accumsan tortor leo in nisl. Proin
-            gravida feugiat urna, id posuere arcu condimentum sed. Pellentesque
-            habitant morbi tristique senectus et netus et malesuada fames ac
-            turpis egestas.
-          </p>
-          <p className="mt-3 text-sm leading-relaxed text-black/80">
-            Mauris efficitur metus in elit aliquet, vitae facilisis ligula
-            efficitur. Nullam aliquam consequat urna, id tincidunt nisl
-            consectetur nec. Sed id tortor non turpis volutpat consequat. Sed
-            molestie tincidunt ex in porttitor. Donec consequat, magna non
-            commodo aliquet, augue magna scelerisque elit, vitae dictum ipsum
-            odio ut leo.
-          </p>
+          <div className="mt-6">
+            <Link
+              href="/auth/register"
+              className="inline-flex items-center justify-center border-2 border-black bg-[#1D4ED8] px-6 py-2.5 text-[10px] font-bold uppercase tracking-wide text-white shadow-[4px_4px_0_#000] transition hover:translate-x-0.5 hover:translate-y-0.5 hover:shadow-[2px_2px_0_#000] sm:text-xs"
+            >
+              Get started
+            </Link>
+          </div>
         </section>
-      </section>
-    </main>
+      </div>
+    </section>
   );
 }
-

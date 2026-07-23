@@ -1,35 +1,13 @@
 "use client";
 
 import { useState } from "react";
-import Link from "next/link";
 import { useRouter } from "next/navigation";
-
-function Field({
-  label,
-  type = "text",
-  name,
-  placeholder,
-}: {
-  label: string;
-  type?: string;
-  name: string;
-  placeholder?: string;
-}) {
-  return (
-    <div className="flex flex-col gap-1 text-sm">
-      <label htmlFor={name} className="font-semibold text-black">
-        {label}
-      </label>
-      <input
-        id={name}
-        name={name}
-        type={type}
-        placeholder={placeholder}
-        className="h-10 border-2 border-black bg-white px-3 text-sm outline-none focus:bg-[#fff7d6]"
-      />
-    </div>
-  );
-}
+import AuthShell, {
+  AuthField,
+  AuthLink,
+  AuthPasswordToggle,
+  AuthPrimaryButton,
+} from "@/components/AuthShell";
 
 export default function RegisterPage() {
   const [showPassword, setShowPassword] = useState(false);
@@ -93,98 +71,51 @@ export default function RegisterPage() {
   }
 
   return (
-    <main className="min-h-screen bg-[#33e1cd] border-t-4 border-black flex items-center justify-center px-4 py-12">
-      <section className="w-full max-w-md border-2 border-black bg-[#ffc928] p-6 shadow-[10px_10px_0_#000]">
-        <h1 className="text-2xl font-extrabold text-black sm:text-3xl">
-          Create an account
-        </h1>
-        <p className="mt-2 text-sm text-black/80">
-          One profile for all your courses, projects, and achievements.
+    <AuthShell
+      title="Create account"
+      subtitle="One profile for all your subjects, practice papers, and AI-marked results."
+      footer={
+        <p className="text-sm text-black/75">
+          Already have an account? <AuthLink href="/auth/login">Log in</AuthLink>
         </p>
+      }
+    >
+      <form className="mt-6 space-y-4" onSubmit={handleSignup}>
+        <div className="grid gap-4 sm:grid-cols-2">
+          <AuthField label="First name" name="firstName" placeholder="Huzaifa" />
+          <AuthField label="Last name" name="lastName" placeholder="Naser" />
+        </div>
+        <AuthField
+          label="Email"
+          name="email"
+          type="email"
+          placeholder="you@example.com"
+        />
+        <AuthPasswordToggle
+          id="password"
+          name="password"
+          label="Password"
+          placeholder="Create a strong password"
+          show={showPassword}
+          onToggle={() => setShowPassword((prev) => !prev)}
+        />
+        <AuthPasswordToggle
+          id="confirm-password"
+          name="confirmPassword"
+          label="Re-type password"
+          placeholder="Type the password again"
+          show={showConfirm}
+          onToggle={() => setShowConfirm((prev) => !prev)}
+        />
 
-        <form className="mt-6 space-y-4" onSubmit={handleSignup}>
-          <Field
-            label="First name"
-            name="firstName"
-            placeholder="Huzaifa"
-          />
-          <Field
-            label="Last name"
-            name="lastName"
-            placeholder="Naser"
-          />
-          <Field
-            label="Email"
-            name="email"
-            type="email"
-            placeholder="you@example.com"
-          />
+        <AuthPrimaryButton disabled={isLoading}>
+          {isLoading ? "Please wait..." : "Sign up"}
+        </AuthPrimaryButton>
 
-          {/* Password with eye toggle */}
-          <div className="flex flex-col gap-1 text-sm">
-            <label htmlFor="password" className="font-semibold text-black">
-              Password
-            </label>
-            <div className="flex items-stretch border-2 border-black bg-white">
-              <input
-                id="password"
-                name="password"
-                type={showPassword ? "text" : "password"}
-                placeholder="Create a strong password"
-                className="h-10 flex-1 bg-transparent px-3 text-sm outline-none focus:bg-[#fff7d6]"
-              />
-              <button
-                type="button"
-                onClick={() => setShowPassword((prev) => !prev)}
-                className="flex items-center px-3 text-xs font-semibold border-l-2 border-black bg-[#ffe47a] hover:bg-[#ffd84a]"
-              >
-                {showPassword ? "Hide" : "Show"}
-              </button>
-            </div>
-          </div>
-
-          {/* Confirm password with eye toggle */}
-          <div className="flex flex-col gap-1 text-sm">
-            <label htmlFor="confirm-password" className="font-semibold text-black">
-              Re‑type password
-            </label>
-            <div className="flex items-stretch border-2 border-black bg-white">
-              <input
-                id="confirm-password"
-                name="confirmPassword"
-                type={showConfirm ? "text" : "password"}
-                placeholder="Type the password again"
-                className="h-10 flex-1 bg-transparent px-3 text-sm outline-none focus:bg-[#fff7d6]"
-              />
-              <button
-                type="button"
-                onClick={() => setShowConfirm((prev) => !prev)}
-                className="flex items-center px-3 text-xs font-semibold border-l-2 border-black bg-[#ffe47a] hover:bg-[#ffd84a]"
-              >
-                {showConfirm ? "Hide" : "Show"}
-              </button>
-            </div>
-          </div>
-
-          <button
-            type="submit"
-            disabled={isLoading}
-            className="mt-2 inline-flex w-full items-center justify-center border-2 border-black bg-black px-6 py-2 text-sm font-semibold text-[#ffc928] shadow-[4px_4px_0_#000]"
-          >
-            {isLoading ? "Please wait..." : "Sign up"}
-          </button>
-          {errorMessage ? (
-            <p className="text-sm font-medium text-red-700">{errorMessage}</p>
-          ) : null}
-        </form>
-        <p className="mt-4 text-sm text-black/80">
-          Already have an account?{" "}
-          <Link href="/auth/login" className="font-semibold underline">
-            Log in
-          </Link>
-        </p>
-      </section>
-    </main>
+        {errorMessage ? (
+          <p className="text-sm font-medium text-[#DC2626]">{errorMessage}</p>
+        ) : null}
+      </form>
+    </AuthShell>
   );
 }
-

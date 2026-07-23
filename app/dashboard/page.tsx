@@ -1,6 +1,5 @@
-import TestCaseDashboard from "@/components/TestCaseDashboard";
+import StudentDashboard from "@/components/StudentDashboard";
 
 export default function DashboardPage() {
-  return <TestCaseDashboard />;
+  return <StudentDashboard />;
 }
-

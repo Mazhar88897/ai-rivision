@@ -1,92 +1,130 @@
+import Link from "next/link";
+import { Atom, Dna, FlaskConical, LineChart } from "lucide-react";
+
+const FOOTER_ICONS = [LineChart, Dna, FlaskConical, Atom];
+
+const COMPANY_LINKS = [
+  { label: "About us", href: "/main/about" },
+  { label: "Contact", href: "/main/contact" },
+  { label: "FAQs", href: "/main/contact#faq" },
+];
+
+const LEGAL_LINKS = [
+  { label: "Privacy Policy", href: "/main/privacy-policy" },
+  { label: "Terms of Service", href: "/main/terms-of-service" },
+  { label: "Refund Policy", href: "/main/refund-policy" },
+  { label: "Cookie Policy", href: "/main/cookie-policy" },
+];
+
+function FooterIconSlider() {
+  const icons = [...FOOTER_ICONS, ...FOOTER_ICONS, ...FOOTER_ICONS];
+
+  const strip = (stripId: string) => (
+    <div className="footer-ticker-strip" aria-hidden={stripId === "b"}>
+      {icons.map((Icon, index) => (
+        <Icon
+          key={`${stripId}-${index}`}
+          className="h-7 w-7 shrink-0 text-[#FACC15] sm:h-8 sm:w-8"
+          strokeWidth={1.75}
+        />
+      ))}
+    </div>
+  );
+
+  return (
+    <div className="footer-ticker-viewport border-b border-white/15 bg-black py-4">
+      <div className="footer-ticker-track">
+        {strip("a")}
+        {strip("b")}
+      </div>
+    </div>
+  );
+}
+
+function SectionLabel({ children }: { children: React.ReactNode }) {
+  return (
+    <span className="mb-4 inline-block -rotate-2 border-2 border-black bg-[#FACC15] px-3 py-1 text-[10px] font-extrabold uppercase tracking-wide text-black sm:text-xs">
+      {children}
+    </span>
+  );
+}
+
 export default function Footer() {
   return (
-    <footer className="border-t-4 border-black bg-black text-white">
-      <div className="mx-auto max-w-6xl px-4 py-12">
-        {/* Top row */}
-        <div className="flex flex-col gap-10 border-b border-white/10 pb-10 md:flex-row md:items-start md:justify-between">
-          {/* Brand + tagline */}
-          <div className="space-y-4">
-            <div className="flex items-center gap-2 text-sm font-semibold">
-             
-              <span>Coursefy</span>
-            </div>
-            <p className="text-lg font-semibold">Ready to get started?</p>
-            <p className="max-w-sm text-sm text-neutral-300">
-              Join thousands of learners leveling up their skills with playful,
-              practical lessons.
-            </p>
-          </div>
+    <footer className="border-t-2 border-black bg-black text-white">
+      <FooterIconSlider />
 
-          {/* Newsletter */}
-          <div className="space-y-3 max-w-md">
-            <p className="text-sm font-semibold">Subscribe to our newsletter</p>
-            <p className="text-xs text-neutral-400">
-              Be the first to know about new courses, live sessions, and
-              discounts.
-            </p>
-            <form className="flex overflow-hidden rounded-full border border-white/30 bg-zinc-900/60">
-              <input
-                type="email"
-                placeholder="Enter your email"
-                className="h-11 flex-1 bg-transparent px-4 text-sm text-white outline-none placeholder:text-neutral-500"
+      <div className="mx-auto max-w-6xl px-4 py-10 sm:py-12">
+        <div className="grid gap-10 lg:grid-cols-[1.4fr_1fr_1fr_auto] lg:items-start lg:gap-8">
+          {/* Brand */}
+          <div className="max-w-sm">
+            <Link href="/" className="inline-flex items-center gap-2.5">
+              <span
+                className="inline-block h-3 w-3 shrink-0 bg-[#DC2626]"
+                style={{ transform: "rotate(12deg)" }}
+                aria-hidden
               />
-              <button
-                type="submit"
-                className="flex h-11 items-center gap-1 bg-[#ffc928] px-5 text-sm font-semibold text-black"
-              >
-                Subscribe
-                {/* <span className="text-base">&rarr;</span> */}
-              </button>
-            </form>
+              <span className="text-sm font-extrabold uppercase tracking-wide sm:text-base">
+                Grademark
+              </span>
+            </Link>
+            <p className="mt-4 text-xs leading-relaxed text-neutral-400 sm:text-sm">
+              GCSE &amp; A Level practice, marked by AI. Practice papers — not
+              real exams.
+            </p>
           </div>
 
-          {/* Link columns */}
-          <div className="flex flex-1 flex-wrap gap-10 text-sm md:justify-end">
-            <div>
-              <h4 className="mb-3 text-xs font-semibold uppercase tracking-[0.2em] text-yellow-300">
-                About
-              </h4>
-              <ul className="space-y-1 text-neutral-300">
-                <li>Our Story</li>
-                <li>Benefits</li>
-                <li>Team</li>
-                <li>Careers</li>
-              </ul>
-            </div>
+          {/* Company */}
+          <div>
+            <SectionLabel>Company</SectionLabel>
+            <ul className="space-y-2 text-sm font-semibold sm:text-base">
+              {COMPANY_LINKS.map((link) => (
+                <li key={link.label}>
+                  <Link
+                    href={link.href}
+                    className="text-white transition hover:text-[#FACC15]"
+                  >
+                    {link.label}
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          </div>
 
-            <div>
-              <h4 className="mb-3 text-xs font-semibold uppercase tracking-[0.2em] text-yellow-300">
-                Help
-              </h4>
-              <ul className="space-y-1 text-neutral-300">
-                <li>FAQs</li>
-                <li>Contact Us</li>
-              </ul>
+          {/* Legal */}
+          <div>
+            <SectionLabel>Legal</SectionLabel>
+            <ul className="space-y-2 text-sm font-semibold sm:text-base">
+              {LEGAL_LINKS.map((link) => (
+                <li key={link.label}>
+                  <Link
+                    href={link.href}
+                    className="text-white transition hover:text-[#FACC15]"
+                  >
+                    {link.label}
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          </div>
+
+          {/* EST badge */}
+          <div className="hidden lg:flex lg:items-start lg:justify-end">
+            <div className="flex h-24 w-24 rotate-6 items-center justify-center border-2 border-[#FACC15]">
+              <span className="text-center text-[10px] font-extrabold uppercase leading-tight tracking-wider text-[#FACC15]">
+                Est.
+                <br />
+                2026
+              </span>
             </div>
           </div>
         </div>
 
-        {/* Bottom bar */}
-        <div className="mt-6 flex flex-col items-center justify-between gap-4 text-xs text-neutral-500 md:flex-row">
-          <div className="flex flex-wrap items-center gap-4">
-            <span>© {new Date().getFullYear()} Coursefy</span>
-            <span>Terms &amp; Conditions</span>
-            <span>Privacy Policy</span>
-          </div>
-
-          <div className="flex items-center gap-3 text-white">
-            {["F", "T", "In", "Ig"].map((label) => (
-              <button
-                key={label}
-                className="flex h-7 w-7 items-center justify-center rounded-full border border-white/40 text-[10px] hover:bg-white hover:text-black transition"
-              >
-                {label}
-              </button>
-            ))}
-          </div>
+        <div className="mt-10 border-t border-white/15 pt-6 text-center text-[10px] text-neutral-500 sm:text-xs">
+          © {new Date().getFullYear()} GradeMark Ltd · Registered in England
+          &amp; Wales · Co. No. [placeholder]
         </div>
       </div>
     </footer>
   );
 }
-

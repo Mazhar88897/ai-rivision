@@ -1,91 +1,84 @@
-import Image from "next/image";
+import Link from "next/link";
+import HeroQuizWalkthrough from "@/components/HeroQuizWalkthrough";
+
+const TICKER_ITEMS = [
+  "GCSE CHEMISTRY",
+  "GCSE PHYSICS",
+  "A LEVEL MATHS",
+  "A LEVEL BIOLOGY",
+  "A LEVEL CHEMISTRY",
+  "A LEVEL PHYSICS",
+  "GCSE MATHS",
+  "GCSE BIOLOGY",
+];
+
+function TickerStrip({ stripId }: { stripId: string }) {
+  const items = [...TICKER_ITEMS, ...TICKER_ITEMS];
+  return (
+    <div className="ticker-strip" aria-hidden={stripId === "b"}>
+      {items.map((item, index) => (
+        <span key={`${stripId}-${item}-${index}`} className="ticker-item">
+          ★ {item}
+        </span>
+      ))}
+    </div>
+  );
+}
 
 export default function Hero() {
-  const stars = [
-    { size: "h-10 w-10", offset: "translate-y-[30px] translate-x-[-20px]" },
-    { size: "h-8 w-8", offset: "translate-y-[10px] translate-x-[-22px]" },
-    { size: "h-8 w-8", offset: "translate-y-[20px] translate-x-[-20px]" },
-   
-  ];
-
   return (
-    <section className="flex flex-col md:flex-row min-h-screen border-b-3 border-black items-stretch font-sans border-t-3 border-black">
-      {/* Left side */}
-      <div className="flex flex-1 flex-col justify-center bg-[#ffc928] px-6 py-12 sm:px-10 lg:px-24 border-b-3 md:border-b-0 md:border-r-3 border-black text-center md:text-left">
-        {/* star icons */}
-        <div className="mb-6 hidden md:flex gap-2 text-black justify-center md:justify-start">
-          {stars.map((star, idx) => (
-            <div key={idx} className={star.offset}>
-              <svg
-                viewBox="0 0 24 24"
-                className={star.size}
-                fill="none"
-                stroke="currentColor"
-                strokeWidth={2}
-              >
-                <path d="M12 2 15.8 8.2 22 12 15.8 15.8 12 22 8.2 15.8 2 12 8.2 8.2Z" />
-              </svg>
-            </div>
-          ))}
+    <section className="flex min-h-screen flex-col border-b-2 border-black bg-[#F2F0E4] font-sans">
+      <div className="flex flex-1 flex-col lg:flex-row">
+        {/* Left — headline & CTAs */}
+        <div className="flex flex-1 flex-col justify-center px-6 py-12 sm:px-10 lg:px-16 xl:px-20">
+          <h1 className="max-w-2xl text-[2rem] font-extrabold uppercase leading-[1.05] tracking-tight text-black sm:text-[2.75rem] lg:text-[3.25rem] xl:text-[3.75rem]">
+            Pass the exam.
+            <br />
+            Not the guesswork.
+          </h1>
+
+          <p className="mt-6 max-w-xl text-sm leading-relaxed text-black sm:text-base">
+            GCSE and A Level Maths and Science practice — every question is free
+            text, marked by AI for meaning rather than ticking boxes. You&apos;ll
+            get the mark, the reasoning, and the model answer that would&apos;ve
+            scored full marks, plus an AI assistant on hand whenever you&apos;re
+            stuck, across Foundation and Higher tiers.
+          </p>
+
+          <p className="mt-4 max-w-xl text-xs font-semibold uppercase leading-relaxed text-[#DC2626] sm:text-sm">
+            Every question written to the syllabus — but these are practice
+            papers, not real exams.
+          </p>
+
+          <div className="mt-8 flex flex-wrap items-center gap-4">
+            <Link
+              href="/auth/register"
+              className="inline-flex items-center justify-center border-2 border-black bg-[#1D4ED8] px-6 py-3 text-xs font-bold uppercase tracking-wide text-white shadow-[4px_4px_0_#000] transition hover:translate-x-0.5 hover:translate-y-0.5 hover:shadow-[2px_2px_0_#000] sm:px-8 sm:text-sm"
+            >
+              Get started
+            </Link>
+            <Link
+              href="/main/courses"
+              className="inline-flex items-center justify-center border-2 border-black bg-white px-6 py-3 text-xs font-bold uppercase tracking-wide text-black shadow-[4px_4px_0_#000] transition hover:translate-x-0.5 hover:translate-y-0.5 hover:shadow-[2px_2px_0_#000] sm:px-8 sm:text-sm"
+            >
+              See subjects &amp; pricing
+            </Link>
+          </div>
         </div>
 
-        {/* heading */}
-        <h1 className="max-w-2xl mx-auto md:mx-0 text-[32px] sm:text-[40px] lg:text-[54px] xl:text-[64px] font-extrabold leading-[1.05] text-black">
-          <span className="block">Get Started Your</span>
-          <span className="block">Learning &amp; Enrich</span>
-          <span
-            className="mt-1 block text-[#ffc928]"
-            style={{ WebkitTextStroke: "1.5px #000000" }}
-          >
-            Your Dream
-          </span>
-        </h1>
-
-        {/* description */}
-        <p className="mt-5 max-w-xl mx-auto md:mx-0 text-sm font-medium leading-relaxed text-black/90 sm:text-base">
-          Learning is the ultimate journey. coursefy makes it easy to start,
-          manage and finish your learning adventures.
-        </p>
-
-        {/* buttons */}
-        <div className="mt-8 flex flex-wrap items-center justify-center md:justify-start gap-6">
-          {/* Enroll button */}
-          <div className="relative inline-block">
-            <button className="relative inline-flex items-center justify-center border-2 border-black bg-[#29e3dd] px-8 py-3 text-sm font-semibold text-black shadow-[4px_4px_0_#000]">
-              Enroll Now
-              {/* <span className="ml-3 flex h-7 w-7 items-center justify-center rounded-full border border-black text-xs">
-                <span className="translate-x-[1px] text-base">&gt;</span>
-              </span> */}
-            </button>
-          </div>
-
-          {/* Learn button */}
-          {/* <div className="relative inline-block">
-            <button className="relative inline-flex items-center justify-center border-2 border-black bg-[#ffc928] px-8 py-3 text-sm font-semibold text-black shadow-[4px_4px_0_#000]">
-              Enroll Now
-              <span className="ml-3 flex h-7 w-7 items-center justify-center rounded-full border border-black text-xs">
-                <span className="translate-x-[1px] text-base">&gt;</span>
-              </span>
-            </button>
-          </div> */}
+        {/* Right — interactive quiz walkthrough */}
+        <div className="flex flex-1 items-center justify-center border-t-2 border-black px-4 py-10 lg:border-t-0 lg:border-l-2 lg:px-8 lg:py-12">
+          <HeroQuizWalkthrough />
         </div>
       </div>
 
-      <div className="relative flex flex-1 items-center justify-center overflow-hidden bg-[#33e1cd] px-4 py-12 sm:py-16 md:px-10">
-       
-
-        <div className="relative z-10 w-full max-w-md mx-auto">
-          <Image
-            src="/test.png"
-            alt="Happy student with laptop"
-            width={680}
-            height={680}
-            priority
-            className=""
-          />
+      {/* Continuous auto-sliding subject strip */}
+      <div className="ticker-viewport border-t-2 border-black bg-black py-3">
+        <div className="ticker-track" aria-label="Featured subjects">
+          <TickerStrip stripId="a" />
+          <TickerStrip stripId="b" />
         </div>
       </div>
     </section>
   );
 }
-

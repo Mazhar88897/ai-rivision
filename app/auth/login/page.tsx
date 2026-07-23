@@ -3,33 +3,12 @@
 import { useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-
-function Field({
-  label,
-  type = "text",
-  name,
-  placeholder,
-}: {
-  label: string;
-  type?: string;
-  name: string;
-  placeholder?: string;
-}) {
-  return (
-    <div className="flex flex-col gap-1 text-sm">
-      <label htmlFor={name} className="font-semibold text-black">
-        {label}
-      </label>
-      <input
-        id={name}
-        name={name}
-        type={type}
-        placeholder={placeholder}
-        className="h-10 border-2 border-black bg-white px-3 text-sm outline-none focus:bg-[#fff7d6]"
-      />
-    </div>
-  );
-}
+import AuthShell, {
+  AuthField,
+  AuthLink,
+  AuthPasswordToggle,
+  AuthPrimaryButton,
+} from "@/components/AuthShell";
 
 export default function LoginPage() {
   const [showPassword, setShowPassword] = useState(false);
@@ -70,9 +49,9 @@ export default function LoginPage() {
         throw new Error(result?.message || "Login failed.");
       }
 
-      localStorage.setItem("accessToken", result.data.accessToken);
-      localStorage.setItem("refreshToken", result.data.refreshToken);
-      localStorage.setItem("user", JSON.stringify(result.data.user));
+      sessionStorage.setItem("accessToken", result.data.accessToken);
+      sessionStorage.setItem("refreshToken", result.data.refreshToken);
+      sessionStorage.setItem("user", JSON.stringify(result.data.user));
       router.push("/dashboard");
     } catch (error) {
       setErrorMessage(
@@ -84,64 +63,50 @@ export default function LoginPage() {
   }
 
   return (
-    <main className="min-h-screen bg-[#33e1cd] border-t-4 border-black flex items-center justify-center px-4 py-12">
-      <section className="w-full max-w-md border-2 border-black bg-[#ffc928] p-6 shadow-[10px_10px_0_#000]">
-        <h1 className="text-2xl font-extrabold text-black sm:text-3xl">
-          Log in
-        </h1>
-        <p className="mt-2 text-sm text-black/80">
-          Welcome back. Enter your details to access your Coursefy account.
-        </p>
-
-        <form className="mt-6 space-y-4" onSubmit={handleLogin}>
-          <Field
-            label="Email"
-            name="email"
-            type="email"
-            placeholder="you@example.com"
-          />
-
-          <div className="flex flex-col gap-1 text-sm">
-            <label htmlFor="password" className="font-semibold text-black">
-              Password
-            </label>
-            <div className="flex items-stretch border-2 border-black bg-white">
-              <input
-                id="password"
-                name="password"
-                type={showPassword ? "text" : "password"}
-                placeholder="Enter your password"
-                className="h-10 flex-1 bg-transparent px-3 text-sm outline-none focus:bg-[#fff7d6]"
-              />
-              <button
-                type="button"
-                onClick={() => setShowPassword((prev) => !prev)}
-                className="flex items-center px-3 text-xs font-semibold border-l-2 border-black bg-[#ffe47a] hover:bg-[#ffd84a]"
-              >
-                {showPassword ? "Hide" : "Show"}
-              </button>
-            </div>
-          </div>
-
-          <button
-            type="submit"
-            disabled={isLoading}
-            className="mt-2 inline-flex w-full items-center justify-center border-2 border-black bg-[#29e3dd] px-6 py-2 text-sm font-semibold text-black shadow-[4px_4px_0_#000]"
-          >
-            {isLoading ? "Please wait..." : "Continue"}
-          </button>
-          {errorMessage ? (
-            <p className="text-sm font-medium text-red-700">{errorMessage}</p>
-          ) : null}
-        </form>
-        <p className="mt-4 text-sm text-black/80">
+    <AuthShell
+      title="Log in"
+      subtitle="Welcome back. Enter your details to access your Grademark account and continue practising."
+      footer={
+        <p className="text-sm text-black/75">
           Don&apos;t have an account?{" "}
-          <Link href="/auth/register" className="font-semibold underline">
-            Register
-          </Link>
+          <AuthLink href="/auth/register">Register</AuthLink>
         </p>
-      </section>
-    </main>
+      }
+    >
+      <form className="mt-6 space-y-4" onSubmit={handleLogin}>
+        <AuthField
+          label="Email"
+          name="email"
+          type="email"
+          placeholder="you@example.com"
+        />
+
+        <AuthPasswordToggle
+          id="password"
+          name="password"
+          label="Password"
+          placeholder="Enter your password"
+          show={showPassword}
+          onToggle={() => setShowPassword((prev) => !prev)}
+        />
+
+        <div className="flex justify-end">
+          <Link
+            href="/auth/forgot"
+            className="text-xs font-semibold text-black/70 underline underline-offset-2 hover:text-black"
+          >
+            Forgot password?
+          </Link>
+        </div>
+
+        <AuthPrimaryButton disabled={isLoading}>
+          {isLoading ? "Please wait..." : "Log in"}
+        </AuthPrimaryButton>
+
+        {errorMessage ? (
+          <p className="text-sm font-medium text-[#DC2626]">{errorMessage}</p>
+        ) : null}
+      </form>
+    </AuthShell>
   );
 }
-

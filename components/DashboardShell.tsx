@@ -16,7 +16,7 @@ export default function DashboardShell({
     <DashboardCourseProvider
       value={{ selectedCourseId, setSelectedCourseId }}
     >
-      <div className="fixed inset-0 flex flex-col bg-[#27e4d7] border-t-4 border-black lg:flex-row lg:items-stretch">
+      <div className="-mx-4 -mt-8 flex min-h-[calc(100vh-5rem)] flex-col border-t-2 border-black bg-[#F2F0E4] sm:-mx-6 lg:flex-row lg:items-stretch">
         <SubjectSidebar
           open={open}
           onClose={() => setOpen(false)}

@@ -42,12 +42,23 @@ function formatDate(value: string) {
   }
 }
 
+function parseTimedExamName(value: string) {
+  const match = value.trim().match(/^(.*)-\[(\d+)\]$/);
+  if (!match) {
+    return { title: value, mins: null as number | null };
+  }
+  return { title: match[1], mins: Number(match[2]) };
+}
+
 function AdminTiersContent() {
   const router = useRouter();
   const searchParams = useSearchParams();
   const domainId = searchParams.get("domainId") ?? "";
+  const examTypeId = searchParams.get("examTypeId") ?? "";
+  const placeholderId = searchParams.get("placeholderId") ?? "";
 
   const [domainName, setDomainName] = useState("Domain");
+  const [examTypeName, setExamTypeName] = useState("Exam type");
   const [tiers, setTiers] = useState<Tier[]>([]);
   const [isLoading, setIsLoading] = useState(true);
   const [errorMessage, setErrorMessage] = useState("");
@@ -92,11 +103,36 @@ function AdminTiersContent() {
     loadDomainName();
   }, [domainId, ready]);
 
+  useEffect(() => {
+    if (!domainId || !examTypeId || !ready) return;
+
+    async function loadExamTypeName() {
+      try {
+        const response = await fetch(
+          `${process.env.NEXT_PUBLIC_API_URL}/api/exam-types?domainId=${encodeURIComponent(domainId)}`,
+          { headers: authHeaders() }
+        );
+        const result = await response.json();
+        const list: { id: string; exam_type_name: string }[] = Array.isArray(
+          result?.data?.examTypes
+        )
+          ? result.data.examTypes
+          : [];
+        const match = list.find((item) => item.id === examTypeId);
+        if (match) setExamTypeName(match.exam_type_name);
+      } catch {
+        /* keep default */
+      }
+    }
+
+    loadExamTypeName();
+  }, [domainId, examTypeId, ready]);
+
   const fetchTiers = useCallback(async () => {
-    if (!domainId) {
+    if (!examTypeId) {
       setTiers([]);
       setIsLoading(false);
-      setErrorMessage("Missing domain. Go back and select a domain.");
+      setErrorMessage("Missing exam type. Go back and select an exam type.");
       return;
     }
 
@@ -105,7 +141,7 @@ function AdminTiersContent() {
 
     try {
       const response = await fetch(
-        `${process.env.NEXT_PUBLIC_API_URL}/api/courses?domainId=${encodeURIComponent(domainId)}`,
+        `${process.env.NEXT_PUBLIC_API_URL}/api/courses?examTypeId=${encodeURIComponent(examTypeId)}`,
         { headers: authHeaders() }
       );
       const result = await response.json();
@@ -115,6 +151,8 @@ function AdminTiersContent() {
       }
 
       setTiers(Array.isArray(result?.data?.courses) ? result.data.courses : []);
+      const first = result?.data?.courses?.[0];
+      if (first?.domain_name) setDomainName(first.domain_name);
     } catch (error) {
       setErrorMessage(
         error instanceof Error ? error.message : "Unable to fetch tiers."
@@ -123,7 +161,7 @@ function AdminTiersContent() {
     } finally {
       setIsLoading(false);
     }
-  }, [domainId]);
+  }, [examTypeId]);
 
   useEffect(() => {
     if (!ready) return;
@@ -177,7 +215,7 @@ function AdminTiersContent() {
 
       const body = isEdit
         ? { courseName }
-        : { courseName, domainId };
+        : { courseName, placeholderId };
 
       const response = await fetch(url, {
         method: isEdit ? "PUT" : "POST",
@@ -245,6 +283,13 @@ function AdminTiersContent() {
     router.push("/admin");
   }
 
+  const timedExam = parseTimedExamName(examTypeName);
+  const pageTitle = timedExam.title;
+  const pageSubtitle =
+    timedExam.mins != null
+      ? `${domainName} · time completion ${timedExam.mins} min`
+      : `Manage tiers for ${domainName}.`;
+
   if (!ready) {
     return (
       <main className="flex min-h-screen items-center justify-center bg-[#F2F0E4]">
@@ -279,25 +324,27 @@ function AdminTiersContent() {
 
       <div className="mx-auto max-w-5xl space-y-6 px-4 py-10 sm:px-6">
         <Link
-          href="/admin/dashboard"
+          href={
+            domainId && examTypeId
+              ? `/admin/dashboard/placeholder?domainId=${encodeURIComponent(domainId)}&examTypeId=${encodeURIComponent(examTypeId)}`
+              : "/admin/dashboard"
+          }
           className={`${btn} bg-white`}
         >
-          ← Domains
+          ← Placeholders
         </Link>
 
         <div className="flex flex-wrap items-end justify-between gap-3">
           <div>
             <h1 className="text-2xl font-extrabold uppercase tracking-tight text-black sm:text-3xl">
-              {domainName}
+              {pageTitle}
             </h1>
-            <p className="mt-2 text-sm text-black/65">
-              Manage tiers for this domain.
-            </p>
+            <p className="mt-2 text-sm text-black/65">{pageSubtitle}</p>
           </div>
           <button
             type="button"
             onClick={openCreate}
-            disabled={!domainId}
+            disabled={!placeholderId}
             className={`${btn} bg-[#1D4ED8] text-white`}
           >
             + Add tier
@@ -309,7 +356,7 @@ function AdminTiersContent() {
         ) : errorMessage ? (
           <div className="space-y-3">
             <p className="text-sm text-[#DC2626]">{errorMessage}</p>
-            {domainId ? (
+            {examTypeId ? (
               <button type="button" onClick={fetchTiers} className={`${btn} bg-white`}>
                 Retry
               </button>
@@ -342,14 +389,14 @@ function AdminTiersContent() {
                     tabIndex={0}
                     onClick={() =>
                       router.push(
-                        `/admin/dashboard/topic?courseId=${encodeURIComponent(tier.id)}&domainId=${encodeURIComponent(domainId)}`
+                        `/admin/dashboard/topic?courseId=${encodeURIComponent(tier.id)}&domainId=${encodeURIComponent(domainId)}&examTypeId=${encodeURIComponent(examTypeId)}&placeholderId=${encodeURIComponent(placeholderId)}`
                       )
                     }
                     onKeyDown={(e) => {
                       if (e.key === "Enter" || e.key === " ") {
                         e.preventDefault();
                         router.push(
-                          `/admin/dashboard/topic?courseId=${encodeURIComponent(tier.id)}&domainId=${encodeURIComponent(domainId)}`
+                          `/admin/dashboard/topic?courseId=${encodeURIComponent(tier.id)}&domainId=${encodeURIComponent(domainId)}&examTypeId=${encodeURIComponent(examTypeId)}&placeholderId=${encodeURIComponent(placeholderId)}`
                         );
                       }
                     }}
@@ -448,7 +495,7 @@ function AdminTiersContent() {
                   <input
                     value={nameInput}
                     onChange={(e) => setNameInput(e.target.value)}
-                    placeholder="e.g. Software Engineering"
+                    placeholder="e.g. Foundation or Higher"
                     autoFocus
                     className="mt-1.5 h-11 w-full border-2 border-black px-3 text-sm outline-none focus:bg-[#FFF7D6]"
                   />

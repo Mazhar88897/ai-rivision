@@ -1,17 +1,44 @@
 "use client";
 
-import { Suspense, useState } from "react";
+import { Suspense, useCallback, useMemo, useRef, useState } from "react";
 import StudyQuizSidebar, {
   useStudyParams,
+  isTimedExamType,
   type CourseTier,
+  type ExamTypeItem,
   type TopicItem,
   type SubtopicItem,
 } from "@/components/StudyQuizSidebar";
 import StudyQuizView from "@/components/StudyQuizView";
+import ExamPreTestView from "@/components/ExamPreTestView";
+import PracticeExamView from "@/components/PracticeExamView";
+import { SUBJECT_COURSES } from "@/lib/subjects";
+
+function matchSubjectLevel(domainName: string) {
+  const needle = domainName.trim().toLowerCase();
+  const course =
+    SUBJECT_COURSES.find((c) => c.title.trim().toLowerCase() === needle) ??
+    SUBJECT_COURSES.find((c) =>
+      needle.includes(c.title.trim().toLowerCase())
+    ) ??
+    null;
+  return course?.level ?? null;
+}
+
+function parseTimedExamName(value: string) {
+  const match = value.trim().match(/^(.*)-\[(\d+)\]$/);
+  if (!match) {
+    return { title: value, mins: null as number | null };
+  }
+  return { title: match[1], mins: Number(match[2]) };
+}
 
 function StudySessionInner() {
   const { domainId } = useStudyParams();
   const [selectedCourse, setSelectedCourse] = useState<CourseTier | null>(null);
+  const [selectedExamType, setSelectedExamType] = useState<ExamTypeItem | null>(
+    null
+  );
   const [selectedTopic, setSelectedTopic] = useState<TopicItem | null>(null);
   const [selectedSubtopic, setSelectedSubtopic] = useState<SubtopicItem | null>(
     null
@@ -20,6 +47,36 @@ function StudySessionInner() {
   const [allTopicsDone, setAllTopicsDone] = useState(false);
   const [isSubmittingSubtopic, setIsSubmittingSubtopic] = useState(false);
   const [submitSubtopicError, setSubmitSubtopicError] = useState("");
+  const [examStarted, setExamStarted] = useState(false);
+  const leaveGuardRef = useRef<((next: () => void) => void) | null>(null);
+
+  const examMode = selectedExamType
+    ? isTimedExamType(selectedExamType.exam_type_name)
+    : false;
+  const examMins = selectedExamType
+    ? parseTimedExamName(selectedExamType.exam_type_name).mins
+    : null;
+
+  const domainName = selectedCourse?.domain_name ?? "";
+  const subjectLevel = useMemo(
+    () => (domainName ? matchSubjectLevel(domainName) : null),
+    [domainName]
+  );
+
+  const registerLeaveGuard = useCallback(
+    (guard: ((next: () => void) => void) | null) => {
+      leaveGuardRef.current = guard;
+    },
+    []
+  );
+
+  function attemptNavigate(next: () => void) {
+    if (examStarted && leaveGuardRef.current) {
+      leaveGuardRef.current(next);
+      return;
+    }
+    next();
+  }
 
   async function handleSubmitSubtopic() {
     if (!selectedSubtopic || isSubmittingSubtopic) return;
@@ -86,17 +143,20 @@ function StudySessionInner() {
   const hasNextSubtopic =
     currentQueueIndex >= 0 && currentQueueIndex < subtopicQueue.length - 1;
 
+  const showPreTest = examMode && !!selectedCourse && !examStarted;
+
   return (
     <div className="flex min-h-0 flex-1 flex-col bg-[#F2F0E4] lg:flex-row">
       <StudyQuizSidebar
         domainId={domainId}
         selectedCourseId={selectedCourse?.id ?? null}
         onCourseChange={(course) => {
-          setSelectedCourse(course);
+          setSelectedCourse(course?.id ? course : null);
           setSelectedTopic(null);
           setSelectedSubtopic(null);
           setSubtopicQueue([]);
           setAllTopicsDone(false);
+          setExamStarted(false);
         }}
         selectedTopicId={selectedTopic?.id || null}
         onTopicChange={(topic) => {
@@ -115,22 +175,50 @@ function StudySessionInner() {
         }}
         onSubtopicQueueChange={setSubtopicQueue}
         onAllSubtopicsComplete={setAllTopicsDone}
+        onExamTypeChange={(examType) => {
+          setSelectedExamType(examType);
+          setExamStarted(false);
+          if (examType && isTimedExamType(examType.exam_type_name)) {
+            setSelectedTopic(null);
+            setSelectedSubtopic(null);
+            setSubtopicQueue([]);
+            setAllTopicsDone(false);
+          }
+        }}
+        onAttemptNavigate={examStarted ? attemptNavigate : undefined}
       />
-      <StudyQuizView
-        domainId={domainId}
-        courseId={selectedCourse?.id ?? null}
-        courseName={selectedCourse?.course_name ?? ""}
-        topicId={selectedTopic?.id || null}
-        topicName={selectedTopic?.topic_name || "Topic"}
-        topicTag={(selectedTopic?.topic_name || "TOPIC").toUpperCase()}
-        subtopicId={selectedSubtopic?.id ?? null}
-        subtopicName={selectedSubtopic?.subtopic_name ?? null}
-        hasNextSubtopic={hasNextSubtopic}
-        allSubtopicsDone={allTopicsDone}
-        isSubmittingSubtopic={isSubmittingSubtopic}
-        submitSubtopicError={submitSubtopicError}
-        onSubmitSubtopic={handleSubmitSubtopic}
-      />
+      {showPreTest ? (
+        <ExamPreTestView
+          domainName={domainName}
+          subjectLevel={subjectLevel}
+          courseName={selectedCourse?.course_name ?? ""}
+          timeMins={examMins}
+          onBegin={() => setExamStarted(true)}
+        />
+      ) : examMode && examStarted && selectedCourse?.id ? (
+        <PracticeExamView
+          courseId={selectedCourse.id}
+          courseName={selectedCourse.course_name}
+          timeMins={examMins}
+          onRegisterLeaveGuard={registerLeaveGuard}
+        />
+      ) : (
+        <StudyQuizView
+          domainId={domainId}
+          courseId={selectedCourse?.id ?? null}
+          courseName={selectedCourse?.course_name ?? ""}
+          topicId={selectedTopic?.id || null}
+          topicName={selectedTopic?.topic_name || "Topic"}
+          topicTag={(selectedTopic?.topic_name || "TOPIC").toUpperCase()}
+          subtopicId={selectedSubtopic?.id ?? null}
+          subtopicName={selectedSubtopic?.subtopic_name ?? null}
+          hasNextSubtopic={hasNextSubtopic}
+          allSubtopicsDone={allTopicsDone}
+          isSubmittingSubtopic={isSubmittingSubtopic}
+          submitSubtopicError={submitSubtopicError}
+          onSubmitSubtopic={handleSubmitSubtopic}
+        />
+      )}
     </div>
   );
 }

@@ -244,14 +244,14 @@ export default function AdminDomainsPanel() {
                   tabIndex={0}
                   onClick={() =>
                     router.push(
-                      `/admin/dashboard/teir?domainId=${encodeURIComponent(domain.id)}`
+                      `/admin/dashboard/exam-type?domainId=${encodeURIComponent(domain.id)}`
                     )
                   }
                   onKeyDown={(e) => {
                     if (e.key === "Enter" || e.key === " ") {
                       e.preventDefault();
                       router.push(
-                        `/admin/dashboard/teir?domainId=${encodeURIComponent(domain.id)}`
+                        `/admin/dashboard/exam-type?domainId=${encodeURIComponent(domain.id)}`
                       );
                     }
                   }}

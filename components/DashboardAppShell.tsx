@@ -4,6 +4,8 @@ import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 
+import { clearAuthSession, hasActiveSubscription } from "@/lib/authSession";
+
 const navBtn =
   "inline-flex items-center justify-center border-2 border-black bg-white px-3 py-1.5 text-[10px] font-bold uppercase tracking-wide text-black shadow-[3px_3px_0_#000] transition hover:translate-x-0.5 hover:translate-y-0.5 hover:shadow-[1px_1px_0_#000] sm:px-4 sm:text-xs";
 
@@ -14,30 +16,51 @@ export default function DashboardAppShell({
 }) {
   const router = useRouter();
   const pathname = usePathname();
-  const isStudyRoute = pathname?.startsWith("/dashboard/study");
+  const isStudyRoute =
+    pathname?.startsWith("/dashboard/study") ||
+    pathname?.startsWith("/dashboard/exam");
   const [initials, setInitials] = useState("DS");
+  const [ready, setReady] = useState(false);
 
   useEffect(() => {
+    const token = sessionStorage.getItem("accessToken");
+    if (!token) {
+      router.replace("/auth/login");
+      return;
+    }
+    if (!hasActiveSubscription()) {
+      router.replace("/payment");
+      return;
+    }
+
     try {
       const raw = sessionStorage.getItem("user");
-      if (!raw) return;
-      const user = JSON.parse(raw) as {
-        firstName?: string;
-        lastName?: string;
-      };
-      const first = user.firstName?.charAt(0) ?? "";
-      const last = user.lastName?.charAt(0) ?? "";
-      if (first || last) setInitials(`${first}${last}`.toUpperCase());
+      if (raw) {
+        const user = JSON.parse(raw) as {
+          firstName?: string;
+          lastName?: string;
+        };
+        const first = user.firstName?.charAt(0) ?? "";
+        const last = user.lastName?.charAt(0) ?? "";
+        if (first || last) setInitials(`${first}${last}`.toUpperCase());
+      }
     } catch {
       /* keep default */
     }
-  }, []);
+    setReady(true);
+  }, [router, pathname]);
 
   function handleLogout() {
-    sessionStorage.removeItem("accessToken");
-    sessionStorage.removeItem("refreshToken");
-    sessionStorage.removeItem("user");
+    clearAuthSession();
     router.push("/auth/login");
+  }
+
+  if (!ready) {
+    return (
+      <div className="flex min-h-screen items-center justify-center bg-[#F2F0E4] font-sans">
+        <p className="text-sm text-black/65">Loading...</p>
+      </div>
+    );
   }
 
   return (

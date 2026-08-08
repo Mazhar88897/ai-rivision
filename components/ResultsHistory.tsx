@@ -9,6 +9,10 @@ type ResultCourse = {
   courseName: string;
   domainId: string;
   domainName: string;
+  placeholderId?: string;
+  placeholderName?: string;
+  examTypeId?: string;
+  examTypeName?: string;
   typeExam?: string;
   examType?: string;
 };
@@ -18,6 +22,18 @@ const actionBtn =
 
 const retakeBtn = `${actionBtn} bg-white text-black`;
 const viewBtn = `${actionBtn} bg-[#1D4ED8] text-white`;
+
+function parseExamTypeLabel(raw: string) {
+  const match = raw.trim().match(/^(.*)-\[(\d+)\]$/);
+  if (!match) {
+    return { title: raw.trim() || "Quiz", mins: null as number | null };
+  }
+  return { title: match[1], mins: Number(match[2]) };
+}
+
+function getExamTypeRaw(course: ResultCourse) {
+  return course.examTypeName || course.typeExam || course.examType || "Quiz";
+}
 
 export default function ResultsHistory() {
   const router = useRouter();
@@ -136,63 +152,73 @@ export default function ResultsHistory() {
       {isLoading ? (
         <p className="text-sm text-black/65">Loading results...</p>
       ) : courses.length === 0 && !errorMessage ? (
-        <p className="text-sm text-black/65">No results yet. Complete a quiz to see them here.</p>
+        <p className="text-sm text-black/65">
+          No results yet. Complete a quiz to see them here.
+        </p>
       ) : courses.length > 0 ? (
         <div className="overflow-x-hidden">
           <table className="w-full border-collapse text-left">
             <thead>
               <tr className="border-b-2 border-black">
-                {["Subject", "Tier", "Type exam", "Actions"].map((col) => (
-                  <th
-                    key={col}
-                    className="pb-3 pr-4 text-[10px] font-bold uppercase tracking-wide text-black last:pr-0 sm:text-xs"
-                  >
-                    {col}
-                  </th>
-                ))}
+                {["Subject", "Tier", "Exam type", "Time", "Actions"].map(
+                  (col) => (
+                    <th
+                      key={col}
+                      className="pb-3 pr-4 text-[10px] font-bold uppercase tracking-wide text-black last:pr-0 sm:text-xs"
+                    >
+                      {col}
+                    </th>
+                  )
+                )}
               </tr>
             </thead>
             <tbody>
-              {courses.map((course) => (
-                <tr
-                  key={course.courseId}
-                  className="border-b border-black/15 last:border-b-0"
-                >
-                  <td className="py-3.5 pr-4 text-sm text-black">
-                    {course.domainName}
-                  </td>
-                  <td className="py-3.5 pr-4 text-sm text-black">
-                    {course.courseName}
-                  </td>
-                  <td className="py-3.5 pr-4 text-sm text-black">
-                    {course.typeExam || course.examType || "Quiz"}
-                  </td>
-                  <td className="py-3.5 pr-0">
-                    <div className="flex flex-wrap items-center gap-2">
-                      <span className="inline-block pr-[3px] pb-[3px]">
-                        <button
-                          type="button"
-                          disabled={retakingId === course.courseId}
-                          onClick={() => handleRetake(course)}
-                          className={retakeBtn}
-                        >
-                          {retakingId === course.courseId
-                            ? "Resetting..."
-                            : "Retake"}
-                        </button>
-                      </span>
-                      <span className="inline-block pr-[3px] pb-[3px]">
-                        <Link
-                          href={`/dashboard/results/${encodeURIComponent(course.courseId)}`}
-                          className={viewBtn}
-                        >
-                          View
-                        </Link>
-                      </span>
-                    </div>
-                  </td>
-                </tr>
-              ))}
+              {courses.map((course) => {
+                const parsed = parseExamTypeLabel(getExamTypeRaw(course));
+                return (
+                  <tr
+                    key={`${course.courseId}-${course.examTypeId ?? "none"}`}
+                    className="border-b border-black/15 last:border-b-0"
+                  >
+                    <td className="py-3.5 pr-4 text-sm text-black">
+                      {course.domainName}
+                    </td>
+                    <td className="py-3.5 pr-4 text-sm text-black">
+                      {course.courseName}
+                    </td>
+                    <td className="py-3.5 pr-4 text-sm font-semibold text-black">
+                      {parsed.title}
+                    </td>
+                    <td className="py-3.5 pr-4 text-sm text-black/70">
+                      {parsed.mins != null ? `${parsed.mins} min` : "—"}
+                    </td>
+                    <td className="py-3.5 pr-0">
+                      <div className="flex flex-wrap items-center gap-2">
+                        <span className="inline-block pr-[3px] pb-[3px]">
+                          <button
+                            type="button"
+                            disabled={retakingId === course.courseId}
+                            onClick={() => handleRetake(course)}
+                            className={retakeBtn}
+                          >
+                            {retakingId === course.courseId
+                              ? "Resetting..."
+                              : "Retake"}
+                          </button>
+                        </span>
+                        <span className="inline-block pr-[3px] pb-[3px]">
+                          <Link
+                            href={`/dashboard/results/${encodeURIComponent(course.courseId)}`}
+                            className={viewBtn}
+                          >
+                            View
+                          </Link>
+                        </span>
+                      </div>
+                    </td>
+                  </tr>
+                );
+              })}
             </tbody>
           </table>
         </div>

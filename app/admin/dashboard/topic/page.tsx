@@ -46,6 +46,8 @@ function AdminTopicsContent() {
   const searchParams = useSearchParams();
   const courseId = searchParams.get("courseId") ?? "";
   const domainId = searchParams.get("domainId") ?? "";
+  const examTypeId = searchParams.get("examTypeId") ?? "";
+  const placeholderId = searchParams.get("placeholderId") ?? "";
 
   const [courseName, setCourseName] = useState("Tier");
   const [topics, setTopics] = useState<Topic[]>([]);
@@ -251,9 +253,12 @@ function AdminTopicsContent() {
     router.push("/admin");
   }
 
-  const backHref = domainId
-    ? `/admin/dashboard/teir?domainId=${encodeURIComponent(domainId)}`
-    : "/admin/dashboard";
+  const backHref =
+    domainId && placeholderId
+      ? `/admin/dashboard/teir?domainId=${encodeURIComponent(domainId)}&examTypeId=${encodeURIComponent(examTypeId)}&placeholderId=${encodeURIComponent(placeholderId)}`
+      : domainId
+        ? `/admin/dashboard/teir?domainId=${encodeURIComponent(domainId)}`
+        : "/admin/dashboard";
 
   if (!ready) {
     return (

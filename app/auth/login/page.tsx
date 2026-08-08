@@ -9,6 +9,7 @@ import AuthShell, {
   AuthPasswordToggle,
   AuthPrimaryButton,
 } from "@/components/AuthShell";
+import { hasActiveSubscription, persistAuthSession } from "@/lib/authSession";
 
 export default function LoginPage() {
   const [showPassword, setShowPassword] = useState(false);
@@ -49,10 +50,8 @@ export default function LoginPage() {
         throw new Error(result?.message || "Login failed.");
       }
 
-      sessionStorage.setItem("accessToken", result.data.accessToken);
-      sessionStorage.setItem("refreshToken", result.data.refreshToken);
-      sessionStorage.setItem("user", JSON.stringify(result.data.user));
-      router.push("/dashboard");
+      persistAuthSession(result.data ?? {});
+      router.push(hasActiveSubscription() ? "/dashboard" : "/payment");
     } catch (error) {
       setErrorMessage(
         error instanceof Error ? error.message : "Unable to login."

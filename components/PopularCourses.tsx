@@ -1,5 +1,6 @@
 import AllAccessFlipCard from "@/components/AllAccessFlipCard";
-import SubjectFlipCard, { SUBJECT_COURSES } from "@/components/SubjectFlipCard";
+import SubjectFlipCard from "@/components/SubjectFlipCard";
+import { SUBJECT_COURSES } from "@/lib/subjects";
 
 export default function PopularCourses() {
   return (
@@ -10,15 +11,14 @@ export default function PopularCourses() {
             Subjects &amp; pricing
           </p>
           <h2 className="mt-2 text-3xl font-extrabold uppercase tracking-tight text-black sm:text-4xl">
-            Every subject, clearly tiered
+            GCSE &amp; A-Level subjects
           </h2>
           <p className="mt-4 text-sm leading-relaxed text-black/70 sm:text-base">
-            Hover a card to flip it, click to see the full course and buy.
-            £9/month per subject, or go all access below.
+            Click to see the full course and subscribe.
           </p>
         </div>
 
-        <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
+        <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
           {SUBJECT_COURSES.map((course) => (
             <SubjectFlipCard key={course.id} course={course} />
           ))}

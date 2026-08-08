@@ -1,7 +1,27 @@
 import Link from "next/link";
-import { Atom, Dna, FlaskConical, LineChart } from "lucide-react";
+import {
+  Atom,
+  Calculator,
+  Dna,
+  FlaskConical,
+  Leaf,
+  LineChart,
+  Microscope,
+  Sigma,
+  Zap,
+} from "lucide-react";
 
-const FOOTER_ICONS = [LineChart, Dna, FlaskConical, Atom];
+const FOOTER_ICONS = [
+  LineChart,
+  Dna,
+  FlaskConical,
+  Atom,
+  Calculator,
+  Leaf,
+  Zap,
+  Sigma,
+  Microscope,
+];
 
 const COMPANY_LINKS = [
   { label: "About us", href: "/main/about" },
@@ -17,14 +37,15 @@ const LEGAL_LINKS = [
 ];
 
 function FooterIconSlider() {
-  const icons = [...FOOTER_ICONS, ...FOOTER_ICONS, ...FOOTER_ICONS];
+  // Enough icons so each strip is always wider than the viewport
+  const icons = Array.from({ length: 48 }, (_, i) => FOOTER_ICONS[i % FOOTER_ICONS.length]);
 
   const strip = (stripId: string) => (
     <div className="footer-ticker-strip" aria-hidden={stripId === "b"}>
       {icons.map((Icon, index) => (
         <Icon
           key={`${stripId}-${index}`}
-          className="h-7 w-7 shrink-0 text-[#FACC15] sm:h-8 sm:w-8"
+          className="h-4 w-4 shrink-0 text-[#FACC15] sm:h-5 sm:w-5"
           strokeWidth={1.75}
         />
       ))}
@@ -32,7 +53,7 @@ function FooterIconSlider() {
   );
 
   return (
-    <div className="footer-ticker-viewport border-b border-white/15 bg-black py-4">
+    <div className="footer-ticker-viewport border-b border-white/15 bg-black py-2.5">
       <div className="footer-ticker-track">
         {strip("a")}
         {strip("b")}

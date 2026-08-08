@@ -11,8 +11,8 @@ export default function CoursesHero() {
           Pick a subject. Practice smart.
         </h1>
         <p className="mt-4 max-w-xl text-sm leading-relaxed text-black/75 sm:text-base">
-          Browse GCSE and A Level subjects below. Flip any card to preview, then
-          view the full course when you&apos;re ready.
+          Browse GCSE and A Level subjects below. Click any card to see the full
+          course when you&apos;re ready.
         </p>
         <Link
           href="/auth/register"

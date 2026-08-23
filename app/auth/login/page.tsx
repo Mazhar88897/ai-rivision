@@ -9,7 +9,7 @@ import AuthShell, {
   AuthPasswordToggle,
   AuthPrimaryButton,
 } from "@/components/AuthShell";
-import { persistAuthSession } from "@/lib/authSession";
+import { getAccessToken, persistAuthSession } from "@/lib/authSession";
 
 export default function LoginPage() {
   const [showPassword, setShowPassword] = useState(false);
@@ -67,7 +67,18 @@ export default function LoginPage() {
       }
 
       const data = result.data ?? {};
-      persistAuthSession(data);
+      persistAuthSession({
+        ...data,
+        accessToken:
+          data.accessToken || data.token || result.accessToken || undefined,
+        refreshToken: data.refreshToken || result.refreshToken || undefined,
+        user: data.user,
+        subscription: data.subscription ?? data.user?.subscription,
+      });
+
+      if (!getAccessToken()) {
+        throw new Error("Login succeeded but no access token was returned.");
+      }
 
       const subscription =
         data.subscription ?? data.user?.subscription ?? null;

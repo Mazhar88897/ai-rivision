@@ -3,8 +3,9 @@
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import {
+  getAccessToken,
+  getRefreshToken,
   getSessionUser,
-  getSubscription,
   persistAuthSession,
   type SubscriptionInfo,
 } from "@/lib/authSession";
@@ -90,7 +91,7 @@ export default function SubscriptionPage() {
     setMessage("");
 
     try {
-      const accessToken = sessionStorage.getItem("accessToken");
+      const accessToken = getAccessToken();
       const response = await fetch(
         `${process.env.NEXT_PUBLIC_API_URL}/api/subscriptions/cancel`,
         {
@@ -126,7 +127,7 @@ export default function SubscriptionPage() {
           ? { ...user, subscription: nextSubscription }
           : undefined,
         accessToken: accessToken ?? undefined,
-        refreshToken: sessionStorage.getItem("refreshToken") ?? undefined,
+        refreshToken: getRefreshToken() ?? undefined,
         subscription: nextSubscription,
       });
 

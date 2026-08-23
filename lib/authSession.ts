@@ -42,7 +42,8 @@ export type AuthSessionData = {
   [key: string]: unknown;
 };
 
-const SESSION_KEYS = [
+/** Persisted across Stripe redirects (localStorage, not tab sessionStorage). */
+const AUTH_KEYS = [
   "accessToken",
   "refreshToken",
   "user",
@@ -52,6 +53,9 @@ const SESSION_KEYS = [
   "plan",
   "isPaid",
   "authData",
+] as const;
+
+const EXTRA_KEYS = [
   "stripePublishableKey",
   "selectedPriceId",
   "selectedPlanId",
@@ -59,11 +63,51 @@ const SESSION_KEYS = [
   "checkoutSessionId",
 ] as const;
 
-function asSubscription(
-  value: unknown
-): SubscriptionInfo | null {
+function storage(): Storage | null {
+  if (typeof window === "undefined") return null;
+  return window.localStorage;
+}
+
+/** Read auth value; falls back to sessionStorage for older sessions. */
+function getItem(key: string): string | null {
+  if (typeof window === "undefined") return null;
+  return (
+    window.localStorage.getItem(key) ?? window.sessionStorage.getItem(key)
+  );
+}
+
+function setItem(key: string, value: string) {
+  const store = storage();
+  if (!store) return;
+  store.setItem(key, value);
+  // Keep sessionStorage in sync so older direct reads still work.
+  try {
+    window.sessionStorage.setItem(key, value);
+  } catch {
+    /* ignore */
+  }
+}
+
+function removeItem(key: string) {
+  if (typeof window === "undefined") return;
+  window.localStorage.removeItem(key);
+  window.sessionStorage.removeItem(key);
+}
+
+function asSubscription(value: unknown): SubscriptionInfo | null {
   if (!value || typeof value !== "object") return null;
   return value as SubscriptionInfo;
+}
+
+function pickToken(
+  data: AuthSessionData,
+  ...keys: string[]
+): string | undefined {
+  for (const key of keys) {
+    const value = data[key];
+    if (typeof value === "string" && value.trim()) return value.trim();
+  }
+  return undefined;
 }
 
 function resolvePayment(data: AuthSessionData) {
@@ -118,12 +162,15 @@ function resolvePayment(data: AuthSessionData) {
 export function persistAuthSession(data: AuthSessionData) {
   if (typeof window === "undefined" || !data) return;
 
-  if (data.accessToken) {
-    sessionStorage.setItem("accessToken", String(data.accessToken));
-  }
-  if (data.refreshToken) {
-    sessionStorage.setItem("refreshToken", String(data.refreshToken));
-  }
+  const accessToken =
+    pickToken(data, "accessToken", "token") ??
+    (typeof data.user === "object" && data.user
+      ? pickToken(data.user as AuthSessionData, "accessToken", "token")
+      : undefined);
+  const refreshToken = pickToken(data, "refreshToken");
+
+  if (accessToken) setItem("accessToken", accessToken);
+  if (refreshToken) setItem("refreshToken", refreshToken);
 
   const payment = resolvePayment(data);
   const enrichedUser: SessionUser = {
@@ -131,26 +178,19 @@ export function persistAuthSession(data: AuthSessionData) {
     ...payment,
   };
 
-  sessionStorage.setItem("user", JSON.stringify(enrichedUser));
-  sessionStorage.setItem(
-    "paymentStatus",
-    JSON.stringify(payment.paymentStatus)
-  );
-  sessionStorage.setItem(
-    "subscriptionStatus",
-    JSON.stringify(payment.subscriptionStatus)
-  );
-  sessionStorage.setItem(
-    "subscription",
-    JSON.stringify(payment.subscription)
-  );
-  sessionStorage.setItem("plan", JSON.stringify(payment.plan));
-  sessionStorage.setItem("isPaid", JSON.stringify(payment.isPaid));
-  sessionStorage.setItem(
+  setItem("user", JSON.stringify(enrichedUser));
+  setItem("paymentStatus", JSON.stringify(payment.paymentStatus));
+  setItem("subscriptionStatus", JSON.stringify(payment.subscriptionStatus));
+  setItem("subscription", JSON.stringify(payment.subscription));
+  setItem("plan", JSON.stringify(payment.plan));
+  setItem("isPaid", JSON.stringify(payment.isPaid));
+  setItem(
     "authData",
     JSON.stringify({
       ...data,
       user: enrichedUser,
+      accessToken: accessToken ?? getAccessToken() ?? undefined,
+      refreshToken: refreshToken ?? getRefreshToken() ?? undefined,
       ...payment,
     })
   );
@@ -158,15 +198,21 @@ export function persistAuthSession(data: AuthSessionData) {
 
 export function clearAuthSession() {
   if (typeof window === "undefined") return;
-  for (const key of SESSION_KEYS) {
-    sessionStorage.removeItem(key);
-  }
+  for (const key of AUTH_KEYS) removeItem(key);
+  for (const key of EXTRA_KEYS) removeItem(key);
+}
+
+export function getAccessToken(): string | null {
+  return getItem("accessToken");
+}
+
+export function getRefreshToken(): string | null {
+  return getItem("refreshToken");
 }
 
 export function getSessionUser(): SessionUser | null {
-  if (typeof window === "undefined") return null;
   try {
-    const raw = sessionStorage.getItem("user");
+    const raw = getItem("user");
     return raw ? (JSON.parse(raw) as SessionUser) : null;
   } catch {
     return null;
@@ -174,9 +220,8 @@ export function getSessionUser(): SessionUser | null {
 }
 
 export function getSubscription(): SubscriptionInfo | null {
-  if (typeof window === "undefined") return null;
   try {
-    const raw = sessionStorage.getItem("subscription");
+    const raw = getItem("subscription");
     return raw ? (JSON.parse(raw) as SubscriptionInfo | null) : null;
   } catch {
     return null;
@@ -185,16 +230,15 @@ export function getSubscription(): SubscriptionInfo | null {
 
 /** True when subscription is active / payment succeeded. */
 export function hasActiveSubscription(): boolean {
-  if (typeof window === "undefined") return false;
   try {
-    const isPaidRaw = sessionStorage.getItem("isPaid");
+    const isPaidRaw = getItem("isPaid");
     if (isPaidRaw != null && Boolean(JSON.parse(isPaidRaw))) return true;
 
     const subscription = getSubscription();
     if (subscription?.isActive === true) return true;
     if (subscription?.status === "active") return true;
 
-    const statusRaw = sessionStorage.getItem("subscriptionStatus");
+    const statusRaw = getItem("subscriptionStatus");
     if (statusRaw != null) {
       const status = JSON.parse(statusRaw);
       if (status === "active") return true;

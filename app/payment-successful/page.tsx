@@ -3,7 +3,12 @@
 import Link from "next/link";
 import { Suspense, useEffect } from "react";
 import { useSearchParams } from "next/navigation";
-import { getSessionUser, persistAuthSession } from "@/lib/authSession";
+import {
+  getAccessToken,
+  getRefreshToken,
+  getSessionUser,
+  persistAuthSession,
+} from "@/lib/authSession";
 
 function PaymentSuccessfulContent() {
   const searchParams = useSearchParams();
@@ -11,14 +16,8 @@ function PaymentSuccessfulContent() {
 
   useEffect(() => {
     const user = getSessionUser();
-    const accessToken =
-      typeof window !== "undefined"
-        ? sessionStorage.getItem("accessToken")
-        : null;
-    const refreshToken =
-      typeof window !== "undefined"
-        ? sessionStorage.getItem("refreshToken")
-        : null;
+    const accessToken = getAccessToken();
+    const refreshToken = getRefreshToken();
 
     const previous =
       user?.subscription && typeof user.subscription === "object"
@@ -45,6 +44,7 @@ function PaymentSuccessfulContent() {
     });
 
     if (sessionId) {
+      localStorage.setItem("checkoutSessionId", sessionId);
       sessionStorage.setItem("checkoutSessionId", sessionId);
     }
   }, [sessionId]);

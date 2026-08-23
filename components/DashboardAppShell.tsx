@@ -6,6 +6,7 @@ import { useEffect, useRef, useState } from "react";
 
 import {
   clearAuthSession,
+  getAccessToken,
   getSessionUser,
   getSubscription,
   hasActiveSubscription,
@@ -42,7 +43,7 @@ export default function DashboardAppShell({
   const [ready, setReady] = useState(false);
 
   useEffect(() => {
-    const token = sessionStorage.getItem("accessToken");
+    const token = getAccessToken();
     if (!token) {
       router.replace("/auth/login");
       return;

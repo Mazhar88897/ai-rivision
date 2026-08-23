@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 import {
   clearAuthSession,
+  getAccessToken,
   getSessionUser,
   getSubscription,
   hasActiveSubscription,
@@ -122,7 +123,7 @@ export default function PaymentPage() {
   const [checkoutError, setCheckoutError] = useState("");
 
   useEffect(() => {
-    const token = sessionStorage.getItem("accessToken");
+    const token = getAccessToken();
     if (!token) {
       router.replace("/auth/login");
       return;
@@ -142,7 +143,7 @@ export default function PaymentPage() {
       setPlansLoading(true);
       setPlansError("");
       try {
-        const accessToken = sessionStorage.getItem("accessToken");
+        const accessToken = getAccessToken();
         const response = await fetch(
           `${process.env.NEXT_PUBLIC_API_URL}/api/subscriptions/plans`,
           {
@@ -202,7 +203,7 @@ export default function PaymentPage() {
     sessionStorage.setItem("selectedPlan", JSON.stringify(plan));
 
     try {
-      const accessToken = sessionStorage.getItem("accessToken");
+      const accessToken = getAccessToken();
       const response = await fetch(
         `${process.env.NEXT_PUBLIC_API_URL}/api/subscriptions/checkout-session`,
         {

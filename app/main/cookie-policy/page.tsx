@@ -6,7 +6,7 @@ export default function CookiePolicyPage() {
       eyebrow="Legal"
       title="Cookie Policy"
       updated="23 July 2026"
-      intro="This policy describes how Grademark uses cookies and similar technologies when you visit or use the site."
+      intro="This policy describes how Examology uses cookies and similar technologies when you visit or use the site."
       sections={[
         {
           title: "What cookies are",

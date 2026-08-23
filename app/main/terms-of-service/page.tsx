@@ -6,12 +6,12 @@ export default function TermsOfServicePage() {
       eyebrow="Legal"
       title="Terms of Service"
       updated="23 July 2026"
-      intro="These terms govern your use of Grademark. By creating an account or using the product, you agree to them."
+      intro="These terms govern your use of Examology. By creating an account or using the product, you agree to them."
       sections={[
         {
           title: "The service",
           paragraphs: [
-            "Grademark provides practice quizzes and AI-assisted marking for exam preparation. Content is for practice only and is not an official exam paper or awarding-body assessment.",
+            "Examology provides practice quizzes and AI-assisted marking for exam preparation. Content is for practice only and is not an official exam paper or awarding-body assessment.",
           ],
         },
         {

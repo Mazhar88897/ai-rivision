@@ -96,7 +96,7 @@ export default function AuthShell({
             aria-hidden
           />
           <span className="text-sm font-extrabold uppercase tracking-wide text-black">
-            Grademark
+            Examology
           </span>
         </Link>
       </header>

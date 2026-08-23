@@ -21,7 +21,7 @@ export default function TopBar() {
             aria-hidden
           />
           <span className="text-sm font-extrabold uppercase tracking-wide text-black sm:text-base">
-            Grademark
+            Examology
           </span>
         </Link>
 

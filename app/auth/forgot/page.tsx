@@ -8,7 +8,7 @@ export default function ForgotPage() {
   return (
     <AuthShell
       title="Forgot password"
-      subtitle="Enter the email linked to your Grademark account and we'll send you a secure reset link."
+      subtitle="Enter the email linked to your Examology account and we'll send you a secure reset link."
       footer={
         <p className="text-sm text-black/75">
           Remember your password? <AuthLink href="/auth/login">Log in</AuthLink>

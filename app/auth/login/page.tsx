@@ -9,7 +9,7 @@ import AuthShell, {
   AuthPasswordToggle,
   AuthPrimaryButton,
 } from "@/components/AuthShell";
-import { hasActiveSubscription, persistAuthSession } from "@/lib/authSession";
+import { persistAuthSession } from "@/lib/authSession";
 
 export default function LoginPage() {
   const [showPassword, setShowPassword] = useState(false);
@@ -50,8 +50,15 @@ export default function LoginPage() {
         throw new Error(result?.message || "Login failed.");
       }
 
-      persistAuthSession(result.data ?? {});
-      router.push(hasActiveSubscription() ? "/dashboard" : "/payment");
+      const data = result.data ?? {};
+      persistAuthSession(data);
+
+      const subscription =
+        data.subscription ?? data.user?.subscription ?? null;
+      const isActive =
+        subscription?.isActive === true || subscription?.status === "active";
+
+      router.push(isActive ? "/dashboard" : "/payment");
     } catch (error) {
       setErrorMessage(
         error instanceof Error ? error.message : "Unable to login."
@@ -64,7 +71,7 @@ export default function LoginPage() {
   return (
     <AuthShell
       title="Log in"
-      subtitle="Welcome back. Enter your details to access your Grademark account and continue practising."
+      subtitle="Welcome back. Enter your details to access your Examology account and continue practising."
       footer={
         <p className="text-sm text-black/75">
           Don&apos;t have an account?{" "}

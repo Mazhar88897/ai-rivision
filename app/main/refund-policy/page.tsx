@@ -6,7 +6,7 @@ export default function RefundPolicyPage() {
       eyebrow="Legal"
       title="Refund Policy"
       updated="23 July 2026"
-      intro="We want Grademark to be useful. This policy explains when refunds may apply for eligible paid plans."
+      intro="We want Examology to be useful. This policy explains when refunds may apply for eligible paid plans."
       sections={[
         {
           title: "14-day window",
@@ -17,7 +17,7 @@ export default function RefundPolicyPage() {
         {
           title: "How to request",
           paragraphs: [
-            "Email support@grademark.com with the account email and order details. We aim to respond within one working day and process approved refunds to the original payment method.",
+            "Email support@examology.com with the account email and order details. We aim to respond within one working day and process approved refunds to the original payment method.",
           ],
         },
         {

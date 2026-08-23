@@ -33,7 +33,7 @@ export default function Faq() {
             Frequently asked questions
           </h2>
           <p className="mt-3 text-sm leading-relaxed text-black/70">
-            Quick answers about plans, AI marking, and how Grademark works.
+            Quick answers about plans, AI marking, and how Examology works.
           </p>
         </div>
 

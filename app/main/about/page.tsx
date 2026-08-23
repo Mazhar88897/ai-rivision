@@ -51,7 +51,7 @@ export default function AboutPage() {
             Exam practice that marks like a teacher
           </h1>
           <p className="mt-3 text-sm leading-relaxed text-black/70">
-            Grademark helps students practise free-text exam questions with
+            Examology helps students practise free-text exam questions with
             instant AI marking, model answers, and a clear results history.
           </p>
         </div>
@@ -59,11 +59,11 @@ export default function AboutPage() {
         <div className="grid gap-8 lg:grid-cols-[minmax(0,1.15fr)_minmax(0,1fr)]">
           <div className="border-2 border-black bg-white p-5 shadow-[6px_6px_0_#000] sm:p-6">
             <h2 className="text-sm font-extrabold uppercase tracking-wide text-black">
-              Why we built Grademark
+              Why we built Examology
             </h2>
             <p className="mt-3 text-sm leading-relaxed text-black/80">
               Past papers are useful — but waiting days for feedback is not.
-              Grademark gives you unlimited practice with marking that reads for
+              Examology gives you unlimited practice with marking that reads for
               meaning against real mark schemes, so you learn what full marks
               look like while the topic is still fresh.
             </p>

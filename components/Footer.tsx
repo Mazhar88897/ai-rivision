@@ -86,7 +86,7 @@ export default function Footer() {
                 aria-hidden
               />
               <span className="text-sm font-extrabold uppercase tracking-wide sm:text-base">
-                Grademark
+                Examology
               </span>
             </Link>
             <p className="mt-4 text-xs leading-relaxed text-neutral-400 sm:text-sm">
@@ -142,7 +142,7 @@ export default function Footer() {
         </div>
 
         <div className="mt-10 border-t border-white/15 pt-6 text-center text-[10px] text-neutral-500 sm:text-xs">
-          © {new Date().getFullYear()} GradeMark Ltd · Registered in England
+          © {new Date().getFullYear()} Examology Ltd · Registered in England
           &amp; Wales · Co. No. [placeholder]
         </div>
       </div>

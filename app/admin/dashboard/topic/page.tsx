@@ -279,7 +279,7 @@ function AdminTopicsContent() {
               aria-hidden
             />
             <span className="text-sm font-extrabold uppercase tracking-wide text-black">
-              Grademark Admin
+              Examology Admin
             </span>
           </Link>
           <button type="button" onClick={handleLogout} className={`${btn} bg-white`}>

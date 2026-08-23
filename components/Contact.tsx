@@ -33,10 +33,10 @@ export default function Contact() {
                 Email
               </p>
               <a
-                href="mailto:support@grademark.com"
+                href="mailto:support@examology.com"
                 className="mt-1 block text-sm font-semibold text-black underline decoration-black/40 underline-offset-2"
               >
-                support@grademark.com
+                support@examology.com
               </a>
             </div>
             <div className="border-2 border-black bg-white p-5 shadow-[6px_6px_0_#000]">

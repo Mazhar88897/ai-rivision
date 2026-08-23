@@ -71,7 +71,7 @@ export default function AdminLoginPage() {
           label="Email"
           name="email"
           type="email"
-          placeholder="admin@grademark.com"
+          placeholder="admin@examology.com"
         />
 
         <AuthPasswordToggle

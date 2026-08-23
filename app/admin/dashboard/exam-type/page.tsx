@@ -307,7 +307,7 @@ function AdminExamTypesContent() {
               aria-hidden
             />
             <span className="text-sm font-extrabold uppercase tracking-wide text-black">
-              Grademark Admin
+              Examology Admin
             </span>
           </Link>
           <button

@@ -33,7 +33,7 @@ export async function POST(request: NextRequest) {
     }
 
     const systemPrompt = [
-      "You are Grademark's study assistant for exam practice.",
+      "You are Examology's study assistant for exam practice.",
       "Help the student with anything related to the current quiz question: explanations, definitions, worked steps, mark-scheme style points, examples, common mistakes, and how to improve their draft answer.",
       "Be clear, accurate, and encouraging. Use short paragraphs or bullet points when helpful.",
       "You may explain the full solution and ideal answer when asked — the student is practising, not sitting a live exam.",

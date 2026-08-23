@@ -2,12 +2,25 @@
 
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 
-import { clearAuthSession, hasActiveSubscription } from "@/lib/authSession";
+import {
+  clearAuthSession,
+  getSessionUser,
+  getSubscription,
+  hasActiveSubscription,
+} from "@/lib/authSession";
 
 const navBtn =
   "inline-flex items-center justify-center border-2 border-black bg-white px-3 py-1.5 text-[10px] font-bold uppercase tracking-wide text-black shadow-[3px_3px_0_#000] transition hover:translate-x-0.5 hover:translate-y-0.5 hover:shadow-[1px_1px_0_#000] sm:px-4 sm:text-xs";
+
+function formatPlanLabel(plan: unknown): string {
+  if (typeof plan !== "string" || !plan.trim()) return "Monthly";
+  const lower = plan.toLowerCase();
+  if (lower.includes("year") || lower.includes("annual")) return "Yearly";
+  if (lower.includes("month")) return "Monthly";
+  return plan.charAt(0).toUpperCase() + plan.slice(1);
+}
 
 export default function DashboardAppShell({
   children,
@@ -16,10 +29,16 @@ export default function DashboardAppShell({
 }) {
   const router = useRouter();
   const pathname = usePathname();
+  const menuRef = useRef<HTMLDivElement>(null);
   const isStudyRoute =
     pathname?.startsWith("/dashboard/study") ||
     pathname?.startsWith("/dashboard/exam");
+
   const [initials, setInitials] = useState("DS");
+  const [displayName, setDisplayName] = useState("Student");
+  const [email, setEmail] = useState("");
+  const [subscriptionLabel, setSubscriptionLabel] = useState("Active · Monthly");
+  const [menuOpen, setMenuOpen] = useState(false);
   const [ready, setReady] = useState(false);
 
   useEffect(() => {
@@ -33,22 +52,57 @@ export default function DashboardAppShell({
       return;
     }
 
-    try {
-      const raw = sessionStorage.getItem("user");
-      if (raw) {
-        const user = JSON.parse(raw) as {
-          firstName?: string;
-          lastName?: string;
-        };
-        const first = user.firstName?.charAt(0) ?? "";
-        const last = user.lastName?.charAt(0) ?? "";
-        if (first || last) setInitials(`${first}${last}`.toUpperCase());
+    const user = getSessionUser();
+    const subscription = getSubscription();
+
+    if (user) {
+      const first = user.firstName?.trim() ?? "";
+      const last = user.lastName?.trim() ?? "";
+      const name = [first, last].filter(Boolean).join(" ");
+      if (name) setDisplayName(name);
+
+      const firstInitial = first.charAt(0);
+      const lastInitial = last.charAt(0);
+      if (firstInitial || lastInitial) {
+        setInitials(`${firstInitial}${lastInitial}`.toUpperCase());
       }
-    } catch {
-      /* keep default */
+
+      if (user.email) setEmail(user.email);
     }
+
+    const status =
+      subscription?.status === "active" || subscription?.isActive
+        ? "Active"
+        : "Inactive";
+    const plan = formatPlanLabel(subscription?.plan ?? user?.plan);
+    setSubscriptionLabel(`${status} · ${plan}`);
+
     setReady(true);
   }, [router, pathname]);
+
+  useEffect(() => {
+    if (!menuOpen) return;
+
+    function handlePointerDown(event: MouseEvent) {
+      if (
+        menuRef.current &&
+        !menuRef.current.contains(event.target as Node)
+      ) {
+        setMenuOpen(false);
+      }
+    }
+
+    function handleEscape(event: KeyboardEvent) {
+      if (event.key === "Escape") setMenuOpen(false);
+    }
+
+    document.addEventListener("mousedown", handlePointerDown);
+    document.addEventListener("keydown", handleEscape);
+    return () => {
+      document.removeEventListener("mousedown", handlePointerDown);
+      document.removeEventListener("keydown", handleEscape);
+    };
+  }, [menuOpen]);
 
   function handleLogout() {
     clearAuthSession();
@@ -74,23 +128,71 @@ export default function DashboardAppShell({
               aria-hidden
             />
             <span className="text-sm font-extrabold uppercase tracking-wide text-black">
-              Grademark
+              Examology
             </span>
           </Link>
 
-          <nav className="flex flex-wrap items-center justify-end gap-2">
-            <Link href="/dashboard" className={`${navBtn} bg-[#FFF7D6]`}>
+          <nav className="relative flex flex-wrap items-center justify-end gap-2">
+            <Link href="/dashboard" className={navBtn}>
               Dashboard
             </Link>
-            <span className={`${navBtn} gap-1.5 bg-white`}>
-              <span className="flex h-5 w-5 items-center justify-center border border-black bg-[#FACC15] text-[10px] font-extrabold">
+
+            <div className="relative" ref={menuRef}>
+              <button
+                type="button"
+                aria-expanded={menuOpen}
+                aria-haspopup="menu"
+                onClick={() => setMenuOpen((open) => !open)}
+                className="inline-flex h-9 w-9 items-center justify-center border-2 border-black bg-[#1D4ED8] text-xs font-extrabold uppercase tracking-wide text-white shadow-[3px_3px_0_#000] transition hover:translate-x-0.5 hover:translate-y-0.5 hover:shadow-[1px_1px_0_#000]"
+              >
                 {initials}
-              </span>
-              All access
-            </span>
-            <button type="button" onClick={handleLogout} className={navBtn}>
-              Log out
-            </button>
+              </button>
+
+              {menuOpen ? (
+                <div
+                  role="menu"
+                  className="absolute right-0 z-50 mt-2 w-64 border-2 border-black bg-white shadow-[6px_6px_0_#000]"
+                >
+                  <div className="border-b-2 border-black px-4 py-3">
+                    <p className="text-sm font-extrabold text-black">
+                      {displayName}
+                    </p>
+                    {email ? (
+                      <p className="mt-0.5 truncate text-xs text-black/55">
+                        {email}
+                      </p>
+                    ) : null}
+                  </div>
+
+                  <div className="border-b-2 border-black px-4 py-3">
+                    <p className="text-[10px] font-bold uppercase tracking-[0.16em] text-black/45">
+                      Subscription
+                    </p>
+                    <p className="mt-1 text-sm font-bold text-[#1D4ED8]">
+                      {subscriptionLabel}
+                    </p>
+                  </div>
+
+                  <Link
+                    href="/dashboard/subscription"
+                    role="menuitem"
+                    onClick={() => setMenuOpen(false)}
+                    className="block border-b-2 border-black px-4 py-3 text-sm font-bold text-black transition hover:bg-[#F2F0E4]"
+                  >
+                    Subscription
+                  </Link>
+
+                  <button
+                    type="button"
+                    role="menuitem"
+                    onClick={handleLogout}
+                    className="block w-full px-4 py-3 text-left text-sm font-bold text-black transition hover:bg-[#F2F0E4]"
+                  >
+                    Log out
+                  </button>
+                </div>
+              ) : null}
+            </div>
           </nav>
         </div>
       </header>

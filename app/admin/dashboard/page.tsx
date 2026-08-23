@@ -55,7 +55,7 @@ export default function AdminDashboardPage() {
               aria-hidden
             />
             <span className="text-sm font-extrabold uppercase tracking-wide text-black">
-              Grademark Admin
+              Examology Admin
             </span>
           </Link>
           <div className="flex items-center gap-3">

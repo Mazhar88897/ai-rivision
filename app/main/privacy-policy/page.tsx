@@ -6,7 +6,7 @@ export default function PrivacyPolicyPage() {
       eyebrow="Legal"
       title="Privacy Policy"
       updated="23 July 2026"
-      intro="This policy explains how GradeMark Ltd collects, uses, and protects your personal information when you use Grademark."
+      intro="This policy explains how Examology Ltd collects, uses, and protects your personal information when you use Examology."
       sections={[
         {
           title: "Information we collect",
@@ -23,13 +23,13 @@ export default function PrivacyPolicyPage() {
         {
           title: "Sharing",
           paragraphs: [
-            "We may share data with trusted processors who help us host, authenticate, or analyse the service — only as needed to operate Grademark. We may also disclose information if required by law.",
+            "We may share data with trusted processors who help us host, authenticate, or analyse the service — only as needed to operate Examology. We may also disclose information if required by law.",
           ],
         },
         {
           title: "Retention & your rights",
           paragraphs: [
-            "We keep data only as long as needed for the purposes above or as required by law. Depending on where you live, you may have rights to access, correct, delete, or export your data. Contact support@grademark.com to make a request.",
+            "We keep data only as long as needed for the purposes above or as required by law. Depending on where you live, you may have rights to access, correct, delete, or export your data. Contact support@examology.com to make a request.",
           ],
         },
       ]}

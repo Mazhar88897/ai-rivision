@@ -6,9 +6,41 @@ import {
   getAccessToken,
   getRefreshToken,
   getSessionUser,
+  getSubscription,
   persistAuthSession,
+  type SessionUser,
   type SubscriptionInfo,
 } from "@/lib/authSession";
+
+function extractSubscription(result: unknown): SubscriptionInfo | null {
+  if (!result || typeof result !== "object") return null;
+  const root = result as Record<string, unknown>;
+  const data =
+    root.data && typeof root.data === "object"
+      ? (root.data as Record<string, unknown>)
+      : root;
+
+  if (data.subscription && typeof data.subscription === "object") {
+    return data.subscription as SubscriptionInfo;
+  }
+
+  if (data.user && typeof data.user === "object") {
+    const user = data.user as SessionUser;
+    if (user.subscription && typeof user.subscription === "object") {
+      return user.subscription;
+    }
+  }
+
+  if (
+    typeof data.status === "string" ||
+    typeof data.isActive === "boolean" ||
+    data.plan != null
+  ) {
+    return data as SubscriptionInfo;
+  }
+
+  return null;
+}
 
 function formatPlan(plan: unknown): string {
   if (typeof plan !== "string" || !plan.trim()) return "—";
@@ -74,13 +106,71 @@ export default function SubscriptionPage() {
   const [subscription, setSubscription] = useState<SubscriptionInfo | null>(
     null
   );
+  const [loading, setLoading] = useState(true);
   const [showCancelModal, setShowCancelModal] = useState(false);
   const [cancelling, setCancelling] = useState(false);
   const [message, setMessage] = useState("");
   const [error, setError] = useState("");
 
+  async function fetchSubscription() {
+    setError("");
+
+    const accessToken = getAccessToken();
+    if (!accessToken) {
+      setError("You are not signed in.");
+      setLoading(false);
+      return;
+    }
+
+    try {
+      const response = await fetch(
+        `${process.env.NEXT_PUBLIC_API_URL}/api/subscriptions`,
+        {
+          headers: {
+            "Content-Type": "application/json",
+            Authorization: `Bearer ${accessToken}`,
+          },
+        }
+      );
+      const result = await response.json();
+
+      if (!response.ok || result?.success === false) {
+        throw new Error(
+          result?.error || result?.message || "Unable to load subscription."
+        );
+      }
+
+      const nextSubscription =
+        extractSubscription(result) ?? getSubscription() ?? null;
+
+      if (!nextSubscription) {
+        throw new Error("Subscription details were not returned.");
+      }
+
+      const user = getSessionUser();
+      persistAuthSession({
+        user: user ? { ...user, subscription: nextSubscription } : undefined,
+        accessToken,
+        refreshToken: getRefreshToken() ?? undefined,
+        subscription: nextSubscription,
+      });
+
+      setSubscription(nextSubscription);
+    } catch (err) {
+      const cached = getSubscription();
+      if (cached) {
+        setSubscription(cached);
+      }
+      setError(
+        err instanceof Error ? err.message : "Unable to load subscription."
+      );
+    } finally {
+      setLoading(false);
+    }
+  }
+
   useEffect(() => {
-    setSubscription(getSubscription());
+    void fetchSubscription();
   }, []);
 
   async function confirmCancel() {
@@ -110,32 +200,12 @@ export default function SubscriptionPage() {
         );
       }
 
-      const nextSubscription: SubscriptionInfo = {
-        ...(subscription ?? {}),
-        ...(result?.data?.subscription ?? {}),
-        cancelAtPeriodEnd: true,
-        cancelsAt:
-          result?.data?.subscription?.cancelsAt ??
-          subscription?.currentPeriodEnd ??
-          subscription?.cancelsAt ??
-          null,
-      };
-
-      const user = getSessionUser();
-      persistAuthSession({
-        user: user
-          ? { ...user, subscription: nextSubscription }
-          : undefined,
-        accessToken: accessToken ?? undefined,
-        refreshToken: getRefreshToken() ?? undefined,
-        subscription: nextSubscription,
-      });
-
-      setSubscription(nextSubscription);
       setShowCancelModal(false);
       setMessage(
-        "Subscription will cancel at the end of the current billing period."
+        result?.data?.message ||
+          "Subscription will cancel at the end of the current billing period."
       );
+      await fetchSubscription();
     } catch (err) {
       setError(
         err instanceof Error ? err.message : "Unable to cancel subscription."
@@ -189,10 +259,16 @@ export default function SubscriptionPage() {
             Status
           </p>
           <p className="mt-1 text-2xl font-extrabold uppercase tracking-tight text-white sm:text-3xl">
-            {statusLabel}
+            {loading ? "Loading..." : statusLabel}
           </p>
         </div>
-        <DetailGrid cells={cells} />
+        {loading ? (
+          <p className="px-5 py-6 text-sm text-black/65 sm:px-6">
+            Fetching your latest subscription details...
+          </p>
+        ) : (
+          <DetailGrid cells={cells} />
+        )}
       </div>
 
       {message ? (

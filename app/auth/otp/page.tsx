@@ -10,7 +10,9 @@ export default function OtpPage() {
   const [accessToken, setAccessToken] = useState("");
   const [digits, setDigits] = useState<string[]>(Array(6).fill(""));
   const [isLoading, setIsLoading] = useState(false);
+  const [isResending, setIsResending] = useState(false);
   const [errorMessage, setErrorMessage] = useState("");
+  const [successMessage, setSuccessMessage] = useState("");
   const inputRefs = useRef<(HTMLInputElement | null)[]>([]);
 
   useEffect(() => {
@@ -37,6 +39,7 @@ export default function OtpPage() {
       return next;
     });
     setErrorMessage("");
+    setSuccessMessage("");
     if (nextChar && index < 5) {
       inputRefs.current[index + 1]?.focus();
     }
@@ -65,7 +68,54 @@ export default function OtpPage() {
     });
     setDigits(next);
     setErrorMessage("");
+    setSuccessMessage("");
     inputRefs.current[Math.min(pasted.length, 5)]?.focus();
+  }
+
+  async function handleResend() {
+    const verifyEmail =
+      email || sessionStorage.getItem("pendingVerifyEmail") || "";
+
+    if (!verifyEmail) {
+      setErrorMessage("Missing email. Please register again.");
+      return;
+    }
+
+    setIsResending(true);
+    setErrorMessage("");
+    setSuccessMessage("");
+
+    try {
+      const response = await fetch(
+        `${process.env.NEXT_PUBLIC_API_URL}/api/auth/resend-verification-otp`,
+        {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ email: verifyEmail }),
+        }
+      );
+      const result = await response.json();
+
+      if (!response.ok || result?.success === false) {
+        throw new Error(
+          result?.error || result?.message || "Unable to resend code."
+        );
+      }
+
+      setDigits(Array(6).fill(""));
+      setSuccessMessage(
+        result?.data?.message ||
+          result?.message ||
+          "A new code has been sent to your email."
+      );
+      inputRefs.current[0]?.focus();
+    } catch (error) {
+      setErrorMessage(
+        error instanceof Error ? error.message : "Unable to resend code."
+      );
+    } finally {
+      setIsResending(false);
+    }
   }
 
   async function handleVerify(event: React.FormEvent<HTMLFormElement>) {
@@ -91,10 +141,11 @@ export default function OtpPage() {
 
     setIsLoading(true);
     setErrorMessage("");
+    setSuccessMessage("");
 
     try {
       const response = await fetch(
-        `${process.env.NEXT_PUBLIC_API_URL}/api/auth/verify-otp`,
+        `${process.env.NEXT_PUBLIC_API_URL}/api/auth/verify-email`,
         {
           method: "POST",
           headers: {
@@ -158,10 +209,25 @@ export default function OtpPage() {
           ))}
         </div>
 
-        <AuthPrimaryButton disabled={isLoading}>
+        <AuthPrimaryButton disabled={isLoading || isResending}>
           {isLoading ? "Please wait..." : "Verify code"}
         </AuthPrimaryButton>
 
+        <p className="text-sm text-black/75">
+          Didn&apos;t get a code?{" "}
+          <button
+            type="button"
+            onClick={() => void handleResend()}
+            disabled={isResending || isLoading}
+            className="font-bold text-[#1D4ED8] underline decoration-2 underline-offset-2 disabled:cursor-not-allowed disabled:opacity-50"
+          >
+            {isResending ? "Sending..." : "Resend code"}
+          </button>
+        </p>
+
+        {successMessage ? (
+          <p className="text-sm font-medium text-[#16A34A]">{successMessage}</p>
+        ) : null}
         {errorMessage ? (
           <p className="text-sm font-medium text-[#DC2626]">{errorMessage}</p>
         ) : null}

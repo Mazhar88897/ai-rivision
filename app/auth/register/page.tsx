@@ -59,55 +59,22 @@ export default function RegisterPage() {
         throw new Error(result?.message || "Signup failed.");
       }
 
-      const verifyEmail =
-        result?.data?.email || result?.data?.user?.email || email;
+      // Keep the typed email as-is (API may normalize / strip dots).
+      const verifyEmail = email;
 
-      let accessToken =
+      const accessToken =
         result?.data?.accessToken ||
         result?.data?.token ||
         result?.accessToken ||
         "";
-      let refreshToken =
+      const refreshToken =
         result?.data?.refreshToken || result?.refreshToken || "";
-
-      // verify-otp requires Bearer auth — sign in if signup didn't return a token
-      if (!accessToken) {
-        const signinRes = await fetch(
-          `${process.env.NEXT_PUBLIC_API_URL}/api/auth/signin`,
-          {
-            method: "POST",
-            headers: { "Content-Type": "application/json" },
-            body: JSON.stringify({ email: verifyEmail, password }),
-          }
-        );
-        const signinResult = await signinRes.json();
-        if (!signinRes.ok || !signinResult?.success) {
-          throw new Error(
-            signinResult?.message ||
-              signinResult?.error ||
-              "Account created, but could not start email verification. Try logging in."
-          );
-        }
-        accessToken =
-          signinResult?.data?.accessToken ||
-          signinResult?.data?.token ||
-          signinResult?.accessToken ||
-          "";
-        refreshToken =
-          signinResult?.data?.refreshToken ||
-          signinResult?.refreshToken ||
-          "";
-      }
-
-      if (!accessToken) {
-        throw new Error(
-          "Account created, but no access token was returned for OTP verification."
-        );
-      }
 
       form.reset();
       sessionStorage.setItem("pendingVerifyEmail", verifyEmail);
-      sessionStorage.setItem("pendingVerifyAccessToken", accessToken);
+      if (accessToken) {
+        sessionStorage.setItem("pendingVerifyAccessToken", accessToken);
+      }
       if (refreshToken) {
         sessionStorage.setItem("pendingVerifyRefreshToken", refreshToken);
       }
